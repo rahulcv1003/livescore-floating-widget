@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "LiveScore Floating Widget",
+  "version": "1.0",
+  "description": "Monitors the best live cricket match and displays the score in a floating, draggable widget.",
+  "icons": {
+    "16": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  },
+  "permissions": [
+    "storage",
+    "offscreen",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.cricbuzz.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": [],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "LiveScore Settings or Status"
+  }
+}
