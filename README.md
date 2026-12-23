@@ -1,55 +1,93 @@
-# LiveScore - Cricket at a glance
+# LiveScore
 
-A lightweight Chrome extension for following cricket while working or browsing, without repeatedly opening a score website. No account, backend or AI required.
+**Follow cricket without leaving the page you are on.**
 
-## Features
+LiveScore is a lightweight Chrome extension that keeps a draggable cricket scoreboard on ordinary web pages. Check the match at a glance, expand for context, and get back to what you were doing.
 
-- Compact, draggable score with an expanded match view, context and player details. The compact layout includes a subdued previous-innings score only for two distinct, unambiguous team innings.
-- Automatic live-match selection or explicitly followed match; favorite teams and competitions.
-- Searchable match browser, grouped by live, upcoming and result.
-- Light, dark and system appearance; site exclusions, snooze, pause and auto-hide.
-- Toolbar visibility controls and Alt+Shift+C shortcut.
-- Persistent state, separate discovery and score error handling, freshness labels, and a single adaptive polling scheduler.
+[Try the interactive showcase](https://rahulcv1003.github.io/livescore-floating-widget/) · [Watch the illustrated walkthrough](https://rahulcv1003.github.io/livescore-floating-widget/media/livescore-walkthrough.gif) · [Release notes](CHANGELOG.md)
 
-## Development and offline validation
+![LiveScore illustrated product walkthrough showing a cricket scorecard alongside a work document. Fictional scores.](docs/media/livescore-poster.png)
 
-Requires Chrome 120+ and Node.js 24.
+## What it does
+
+- **Glanceable scores:** compact and expanded views with match status, innings, and player details when the source provides them.
+- **Follow the matches you care about:** automatic selection, manual match search, pinned matches, and favorite teams or competitions.
+- **Stay in control:** move the widget, switch appearance, hide it per website, snooze it for 30 minutes, or pause score tracking.
+- **Reliable updates:** one shared polling scheduler across tabs, last verified scores, visible freshness and stale states, and automatic retry backoff.
+
+The compact view shows previous-innings context only when two distinct team innings can be identified. It does not invent match events or predictions.
+
+## Try it
+
+The [public showcase](https://rahulcv1003.github.io/livescore-floating-widget/) is the easiest way to explore the product. It uses fictional scores and makes no live-provider requests. The extension is currently an unpacked development build, **not a Chrome Web Store release**.
+
+### Install the offline preview
+
+Requirements: Chrome 120+ and Node.js 24.
+
+```sh
+git clone https://github.com/rahulcv1003/livescore-floating-widget.git
+cd livescore-floating-widget
+npm ci
+npm run build:preview
+```
+
+1. Open `chrome://extensions` and enable Developer mode.
+2. Click **Load unpacked** and select the generated `dist/preview` folder (not the repository root).
+3. Open or refresh an ordinary HTTP(S) page. The widget displays explicitly labeled sample scores.
+
+For authorized live testing, use `npm run build` and load `dist/extension` instead. Enable only one variant at a time. The live adapter currently reads Cricbuzz HTML and depends on its availability and permitted use; public distribution is not yet validated. See [privacy and permissions](PRIVACY.md).
+
+### Everyday controls
+
+| Action | How |
+| --- | --- |
+| Expand the score | Click the compact card |
+| Choose or follow a match | Open the match picker; select a match |
+| Restore automatic selection | Use **Return to Auto** in the widget or toolbar |
+| Move or customize | Drag the handle or open widget controls |
+| Hide, snooze, pause, or set favorites | Open the extension toolbar popup |
+| Toggle visibility | Alt+Shift+C (subject to Chrome shortcut availability) |
+
+## Built with
+
+Vanilla JavaScript, CSS, Chrome Manifest V3, Shadow DOM, browser storage, alarms, and an isolated offscreen document. No account, external backend, or AI service is required.
+
+```mermaid
+flowchart LR
+  A[Score provider] --> B[Offscreen adapter and parser]
+  B --> C[Service worker: normalize, cache, schedule]
+  C --> D[Shadow DOM widgets in tabs]
+  C --> E[Toolbar popup]
+  C <--> F[Chrome local storage]
+```
+
+| Path | Responsibility |
+| --- | --- |
+| `background.js` | Shared scheduler, persistent match state, cache and selection |
+| `offscreen.js`, `src/providers/` | Isolated score-provider requests |
+| `src/utils/` | DOM parsing, match identity, phase and ranking |
+| `content.js`, `popup.*` | Widget and toolbar controls |
+| `tests/`, `scripts/` | Automated checks and allowlisted builds |
+| `docs/` | Standalone fictional-data showcase and media |
+
+## Validation and project status
+
+**v1.1.4** is the current development checkpoint. The extension suite has 25 automated tests; the showcase has a separate interaction smoke check. Earlier short-duration Chrome checks covered score refresh, match selection and synchronization, keyboard use, and narrow widget layout. Simulated tests cover outage recovery, rate guards and 20-tab deduplication.
 
 ```sh
 npm ci
 npm test
 npm run build
+npm run build:preview
+node scripts/test-showcase.mjs
 ```
 
-The allowlisted runtime build is created under `dist/extension` (no development dependencies, captured HTML or debugging output). Tests use synthetic DOM fixtures, mocked browser APIs and simulated polling. No live source is contacted by the tests.
+These commands run without contacting the live score source. GitHub Actions runs the same checks and validates both 16-file packages without retaining redundant build artifacts.
 
-To try without live-provider network requests, run `npm run build:preview` to produce `dist/preview`. This build displays explicitly labeled fictional sample scores, has no score-provider host permission, and does not perform live requests. Load the preview folder instead of the live build to test controls.
+- [Testing and validation](TESTING.md) — reproducible checks and limitations
+- [Privacy and permissions](PRIVACY.md) — data handling and provider access
+- [Changelog](CHANGELOG.md) — version history
+- [Roadmap](ROADMAP.md) — milestones and remaining release gates
 
-For authorized local testing, enable Developer mode in `chrome://extensions`, then Load unpacked and select `dist/extension`. Do not enable the preview and live build at the same time. The current source adapter depends on Cricbuzz HTML and may stop working if its layout changes. It never sends cookies or follows redirected responses. The project maintainer reports authorization for 10-second score requests and two-minute discovery; this is not independently verified. The default live-score alarm uses Chrome's reliable 30-second minimum and request guards enforce the per-match floor. Public distribution requires separate confirmation of the applicable permissions.
-
-## Architecture
-
-- `background.js`: persistent match state, match selection, one scheduled alarm and generation-safe polling.
-- `offscreen.js` / `src/providers/`: isolated fetch and provider adapter.
-- `src/utils/`: match parsing, phase/identity and preference ranking.
-- `content.js`: isolated Shadow DOM widget and visibility/position preferences.
-- `popup.*`: browser toolbar controls.
-- `tests/`: parser, scheduler and widget regression coverage.
-
-The extension uses local storage for match state, preferences and position. It does not send browsing content or history to a backend. It injects a widget on ordinary HTTP(S) pages; domain exclusions remain on the device. Source requests are limited to the configured score provider and use no cookies. The active-tab permission is used for local site-specific controls.
-
-## Interactive showcase
-
-[Open the LiveScore showcase](https://rahulcv1003.github.io/livescore-floating-widget/)
-
-The standalone static project page lives in `docs/`. It offers a fictional match demo and an illustrated walkthrough with no live-provider requests. Run `node scripts/test-showcase.mjs` to verify the demo interactions separately from the 25 extension tests.
-
-## Product polish (v1.1.4)
-
-Readable toss, upcoming, unavailable and completed states replace empty score placeholders. Updated type hierarchy, focus outlines and larger controls improve legibility without adding speculative match events. CI validates both builds without uploading redundant artifacts on every push.
-
-## Status
-
-Development checkpoint, not a Chrome Web Store release. Both unpacked variants have been tested in Chrome. A short live trial on 2026-12-23 confirmed a matching score snapshot, subsequent ball updates, selection of upcoming and completed matches, real player names, drag/reset, appearance changes and Escape navigation. Browser QA found a rapid-switch delay and a scrollbar-related narrow-screen clipping issue; regression coverage now verifies cached score restoration, legacy navigation entry cleanup and scrollbar-aware layout sizing. The v1.1.3 Chrome retest confirmed named match discovery, cached completed scores with original timestamps, synchronized match selection and automatic mode on two domains, and compact/expanded layouts inside a 320 x 440 CSS-pixel viewport (305 px usable width). Mocked tests cover a 20-tab request deduplication scenario, match completion/advance, and simultaneous score/discovery outage with backoff and recovery. The extended live pilot is deferred by request; actual provider outage behavior and distribution rights remain unverified. See [ROADMAP.md](ROADMAP.md).
-
-
+The public demo is browser-verified; extended live monitoring, an actual outage and the final installed v1.1.4 polish retest remain unverified.

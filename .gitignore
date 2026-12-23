@@ -17,3 +17,4 @@ coverage/
 src/utils/dom-selectors-cjs.js
 .env
 *.log
+/legacy-backup.zip

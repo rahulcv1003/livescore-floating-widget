@@ -1,26 +1,29 @@
-# Milestones
+# Roadmap
 
-| Milestone | Status | Gate |
-|---|---|---|
-| M1 - Data reliability | Implemented; offline tests passed | Match ID dedupe, phases, pinned state, 20-tab single polling, old-score rejection |
-| M2 - User experience | Implemented; DOM interaction tests passed | Compact/expanded UI, preferences, focus, search, site controls, keyboard and theme |
-| M3 - Repository and packaging | Implemented | Offline suite and allowlisted build, CI configuration |
-| M4 - Browser and provider validation | Short-duration browser QA and simulated failure recovery passed | Extended tournament pilot deferred; actual outage and distribution rights unverified |
-| M5 - Product polish and public showcase | v1.1.4 polish and public showcase published | Fictional demo and opt-in illustrated walkthrough; browser-verified public site; no speculative match events or public live release |
+## Delivered
 
-## Short-duration QA (v1.1.3)
+| Milestone | Status |
+| --- | --- |
+| M1 - Data reliability | Implemented; offline regression checks passed |
+| M2 - Widget interaction and accessibility | Implemented; DOM tests and short Chrome QA |
+| M3 - Repository and packaging | Clean source tree, allowlisted builds, continuous integration |
+| M4 - Short-duration validation | Chrome v1.1.3 checks and simulated failure recovery passed |
+| M5 - Product polish and standalone showcase | v1.1.4 implemented and tested; [public showcase](https://rahulcv1003.github.io/livescore-floating-widget/) published and browser-verified |
 
-- Chrome: two-domain synchronization, completed-match cache and timestamp, automatic selection, and compact/expanded fit at 320 x 440 CSS pixels (305 px usable width).
-- Simulation: 20-tab deduplication, transition from a completed match to the next live match, 2- then 4-minute error backoff, preserved verified score, successful recovery and restored 30-second polling.
-- Extended usage pilot deferred by request. A real provider outage was not induced; no system network changes were made.
+## Remaining release gates
 
-## Release gates
+The portfolio showcase is live; the extension remains an unpacked development build.
 
-- No active score shown under a different match, no repeated timers, no hidden stale score masquerading as live.
-- Verified provider accessibility, rights and permitted request rate; no scraping escalation.
-- Actual unpacked Chrome test across ordinary sites; verify resize, drag, snooze, popup, screen zoom and keyboard controls.
-- 5-8 representative users can identify match and situation in 3 seconds, pin/hide within two actions. Validate demand before multi-match or event alerts.
-- Release package includes only runtime files. Public demo uses synthetic data. No standalone site until the user approves the validated build.
+- Retest v1.1.4 in installed Chrome, including browser zoom, toolbar, keyboard shortcuts, drag and visibility controls.
+- Confirm live provider access, request permissions and distribution rights independently before a wider release.
+- Verify sustained monitoring and recovery during a real provider outage when practical. Extended usage was deferred by the maintainer.
+- Test with representative cricket fans. Measure whether they can identify the current situation quickly and pin or hide the widget with minimal effort.
+- Review public distribution packaging and applicable Chrome Web Store requirements before submitting.
 
-Current alarm interval is 30 seconds for live scores, 2 minutes for discovery/breaks/idle, and 5 minutes when paused (no provider requests), with separate error backoff. Repeated control actions cannot trigger another request to the same match within 10 seconds. The maintainer reports provider permission for these bounds; independent validation and distribution rights remain pending.
+## Product decisions
 
+Prioritize glanceability: avoid speculative score events, predictions, or inferred ball-by-ball history unless reliable source data supports them. Maintain fictional scores in the portfolio demo; do not use it as a live-provider proxy.
+
+Potential later enhancements should follow actual user feedback, rather than adding features that make the compact widget harder to scan.
+
+See [TESTING.md](TESTING.md) for detailed QA evidence and [CHANGELOG.md](CHANGELOG.md) for delivered version history.
