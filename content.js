@@ -139,7 +139,7 @@
     $('themeValue').textContent=prefs.theme[0].toUpperCase()+prefs.theme.slice(1);
     shell.dataset.state=state.paused?'paused':stale?'stale':s?.phase||m?.phase||'idle';
     $('phase').className='phase '+(stale?'stale':!state.paused&&s?.phase==='live'?'live':'');
-    $('phaseText').textContent=(sampleMode||m?.demo||state.matches?.some(match=>match.demo)?'Sample � ':'')+(setupRequired?'Setup required':state.paused?'Paused':stale?'Stale':m?phaseName(s?.phase||m.phase):connected?'Idle':'Connecting');
+    $('phaseText').textContent=(sampleMode||m?.demo||state.matches?.some(match=>match.demo)?'Sample · ':'')+(setupRequired?'Setup required':state.paused?'Paused':stale?'Stale':m?phaseName(s?.phase||m.phase):connected?'Idle':'Connecting');
     const age=s?.fetchedAt?Math.max(0,Math.floor((Date.now()-s.fetchedAt)/1000)):null;
     $('age').textContent=age===null?'':age<60?age+'s ago':Math.floor(age/60)+'m ago';
     const parts=scoreParts(s?.scoreString); const hasNumeric=parts.some(p=>/\d+[-/]/.test(p)||/^[A-Z]{2,}\s+\d+/.test(p));
@@ -158,7 +158,7 @@
     $('miniPrevious').hidden=!showPrevious;$('miniPrevious').textContent=showPrevious?parts[0]:'';
     if(previousScore&&previousScore!==primary&&hasNumeric&&s?.phase==='live'&&!stale&&!state.paused){$('miniScore').classList.remove('flash');requestAnimationFrame(()=>$('miniScore').classList.add('flash'));}
     previousScore=primary;
-    const status=setupRequired?'Live provider setup required':state.paused?'Tracking paused':stale?(s?.status? s.status+' � last known':'Source unavailable'):s?.status||(!m?'No live match right now':listedStatus?'Match listing � '+listedStatus:'Fetching score.');
+    const status=setupRequired?'Live provider setup required':state.paused?'Tracking paused':stale?(s?.status? s.status+' · last known':'Source unavailable'):s?.status||(!m?'No live match right now':listedStatus?'Match listing · '+listedStatus:'Fetching score…');
     $('miniContext').textContent=status;$('status').textContent=status;
     $('innings').replaceChildren();
     if(hasNumeric) for(const part of parts){
@@ -168,7 +168,7 @@
     }
     $('playerBlock').hidden=!s?.batters&&!s?.bowler;
     $('batters').textContent=s?.batters||'Not available';$('bowler').textContent=s?.bowler||'Not available';
-    $('follow').textContent=state.pinned?'Following � Return to Auto':'Follow this match';$('follow').disabled=!m;
+    $('follow').textContent=state.pinned?'Following · Return to Auto':'Follow this match';$('follow').disabled=!m;
     $('autoState').textContent=state.pinned?'Pinned':'On';
     try{const u=new URL(m?.url);$('source').hidden=m?.demo||u.protocol!=='https:'||u.hostname!=='www.cricbuzz.com';$('source').href=u.href;}catch{$('source').hidden=true;$('source').removeAttribute('href');}
     if(!$('picker').hidden)renderMatches();requestAnimationFrame(clamp);
@@ -207,11 +207,11 @@
         });
         btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));
         if(btn.firstChild.nodeValue!==m.title)btn.firstChild.nodeValue=m.title;
-        const detail=phaseName(m.phase)+(m.status&&m.status!==m.title?' � '+m.status:'');
+        const detail=phaseName(m.phase)+(m.status&&m.status!==m.title?' · '+m.status:'');
         if(btn.lastChild.textContent!==detail)btn.lastChild.textContent=detail;
       }
     }
-    if(!count){const empty=row('empty','div',node=>{node.className='notice';});const error=state.listError||state.error;empty.textContent=pickerLoading?'Loading matches.':error==='Live provider setup required'?'Live provider setup required':error?'Match source unavailable':q?'No matching teams':'No matches found';}
+    if(!count){const empty=row('empty','div',node=>{node.className='notice';});const error=state.listError||state.error;empty.textContent=pickerLoading?'Loading matches…':error==='Live provider setup required'?'Live provider setup required':error?'Match source unavailable':q?'No matching teams':'No matches found';}
     const focused=shadow.activeElement,scrollTop=list.scrollTop,keep=new Set(next);
     for(const child of Array.from(list.children))if(!keep.has(child))child.remove();
     next.forEach((node,i)=>{if(list.children[i]!==node)list.insertBefore(node,list.children[i]||null);});

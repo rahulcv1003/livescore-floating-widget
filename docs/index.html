@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="LiveScore is a lightweight, floating cricket score Chrome extension built for uninterrupted browsing.">
+  <title>LiveScore — Cricket, at a glance</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="#top" aria-label="LiveScore home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>LiveScore<span class="brand-period">.</span></a>
+    <nav aria-label="Page navigation">
+      <a href="#demo">Demo</a><a href="#engineering">Engineering</a>
+      <a class="repo-link" href="https://github.com/rahulcv1003/livescore-floating-widget">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="green-dot" aria-hidden="true"></span> A browser extension for cricket fans</p>
+        <h1 id="hero-title">The score.<br>Not another tab<span class="brand-period">.</span></h1>
+        <p class="hero-desc">A quiet, floating cricket scoreboard that lets you follow the action without leaving what you’re doing.</p>
+        <div class="hero-actions"><a class="primary-button" href="#demo">Try the interactive demo <span aria-hidden="true">↓</span></a><a class="text-button" href="https://github.com/rahulcv1003/livescore-floating-widget#readme">View source <span aria-hidden="true">↗</span></a></div>
+        <p class="hero-meta">Chrome · No account · No backend</p>
+      </div>
+      <div class="preview" id="demo" aria-label="Interactive LiveScore demonstration">
+        <div class="preview-toolbar">
+          <div><span class="preview-title">Try LiveScore</span><span class="sample-tag">Fictional scores</span></div>
+          <div class="preview-controls" aria-label="Demo controls">
+            <button class="small-button" id="advance" type="button">Next ball <span aria-hidden="true">→</span></button>
+            <button class="icon-button" type="button" id="reset" aria-label="Reset demo" title="Reset demo">↺</button>
+          </div>
+        </div>
+        <div class="workspace" id="workspace">
+          <div class="window-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Project notes</span><span class="window-spacer"></span></div>
+          <div class="workspace-content" aria-hidden="true">
+            <div class="workspace-label">WORKSPACE / NOTES</div>
+            <div class="workspace-heading">Friday planning</div>
+            <p>Priorities for the week ahead</p>
+            <div class="workspace-rule"></div>
+            <div class="workspace-item"><span class="check-mark">✓</span> Review the project timeline</div>
+            <div class="workspace-item"><span class="check-mark">✓</span> Consolidate feedback</div>
+            <div class="workspace-item"><span class="unchecked"></span> Prepare next steps</div>
+            <div class="workspace-item"><span class="unchecked"></span> Share the updated brief</div>
+            <div class="workspace-rule"></div>
+            <div class="notes-lines"><span></span><span></span><span></span></div>
+          </div>
+          <div class="score-widget" id="score-widget" aria-label="Sample cricket widget">
+            <div class="score-toolbar">
+              <button class="widget-icon drag-grip" id="drag-grip" type="button" aria-label="Move widget using arrow keys" title="Drag to move"><span aria-hidden="true">⠿</span></button>
+              <span class="score-phase" id="phase"><i></i><span id="phase-text">Sample · Live</span></span>
+              <span class="score-spacer"></span>
+              <button class="widget-icon" id="matches-toggle" type="button" title="Choose match" aria-label="Choose match" aria-expanded="false" aria-controls="match-picker"><span aria-hidden="true">⇄</span></button>
+              <button class="widget-icon" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle dark theme" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+            </div>
+            <button class="score-compact" id="score-expand" type="button" aria-expanded="false" aria-controls="score-detail">
+              <span><span class="match-name" id="match-title">Harbour XI vs Summit XI</span><span class="score-figure" id="match-score">HBR 146/3 <small>(16.2)</small></span><span class="score-context" id="match-status">Harbour need 29 from 22 balls</span></span><span class="expand-icon" aria-hidden="true">›</span>
+            </button>
+            <div class="score-detail" id="score-detail" hidden>
+              <h2 id="detail-title">Harbour XI vs Summit XI</h2>
+              <div class="innings" id="innings"></div>
+              <div class="detail-status" id="detail-status"></div>
+              <div class="player-info" id="players"><p><span>At the crease</span><strong id="batters"></strong></p><p><span>Bowling</span><strong id="bowler"></strong></p></div>
+              <div class="widget-actions"><button id="pin" class="pin-button" type="button" aria-pressed="false">Follow match</button><button id="collapse" class="widget-secondary" type="button">Collapse</button></div>
+            </div>
+            <div class="match-picker" id="match-picker" hidden>
+              <div class="picker-header"><strong>Matches</strong><button id="close-picker" class="widget-icon" aria-label="Close matches" type="button">×</button></div>
+              <label class="visually-hidden" for="match-search">Find a match</label><input id="match-search" type="search" placeholder="Find a team or match" autocomplete="off">
+              <div id="match-list" class="match-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-footer"><span>Expand, switch matches or drag. No provider requests.</span><button class="text-button" id="visibility-toggle" type="button" aria-pressed="false">Hide widget</button></div>
+        <p id="demo-announcement" class="visually-hidden" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="problem wrap" aria-labelledby="problem-title">
+      <p class="section-kicker">The problem</p>
+      <h2 id="problem-title">Following a match shouldn’t interrupt everything else.</h2>
+      <p>Checking scores usually means opening a separate tab, navigating a full scorecard and switching back. LiveScore reduces that workflow to one glance. The floating widget stays on the page and expands only when you need more.</p>
+    </section>
+
+    <section class="walkthrough wrap" aria-labelledby="walkthrough-title">
+      <div class="walkthrough-copy"><h2 id="walkthrough-title">From working to watching, in one glance.</h2><p>Illustrated walkthrough · Fictional match data</p></div>
+      <div class="walkthrough-player" id="walkthrough-player"><button id="walkthrough-play" type="button" class="walkthrough-button" aria-expanded="false" aria-controls="walkthrough-media"><span class="play-icon" aria-hidden="true">▶</span><span>Play walkthrough</span></button><img id="walkthrough-poster" src="media/livescore-poster.png" width="1280" height="720" alt="Illustrated sample scorecard in expanded mode, showing both innings and batter and bowler details."><img id="walkthrough-media" hidden alt="Illustrated demonstration of a floating LiveScore cricket widget, following a fictional match, expanding the scorecard and switching between matches."></div>
+    </section>
+
+    <section class="features wrap" aria-labelledby="features-title">
+      <h2 id="features-title">Built around the way you browse.</h2>
+      <div class="feature-grid">
+        <article class="feature"><span class="feature-icon" aria-hidden="true">↗</span><h3>Glance or explore</h3><p>Check the score and match situation in compact mode. Expand for both innings, batters and bowling details when available.</p></article>
+        <article class="feature"><span class="feature-icon" aria-hidden="true">⇄</span><h3>Follow your match</h3><p>Automatically select an active match, search upcoming and completed games, or pin one so it stays with you.</p></article>
+        <article class="feature"><span class="feature-icon" aria-hidden="true">◐</span><h3>Stay in control</h3><p>Move the widget, choose light or dark appearance, snooze it, or hide it from sites where you need to focus.</p></article>
+      </div>
+    </section>
+
+    <section class="engineering" id="engineering" aria-labelledby="engineering-title">
+      <div class="wrap engineering-inner">
+        <div class="engineering-copy"><p class="section-kicker">Under the hood</p><h2 id="engineering-title">One request flow.<br>Many browser tabs.</h2><p>LiveScore uses a Manifest V3 service worker to coordinate updates. The provider adapter fetches and parses match data; the background worker normalizes and caches scores before broadcasting verified state to the widgets.</p><a class="text-button" href="https://github.com/rahulcv1003/livescore-floating-widget#architecture">Explore the architecture <span aria-hidden="true">↗</span></a></div>
+        <div class="diagram" aria-label="Architecture: score provider, isolated parser, background scheduler and cache, then multiple tabs">
+          <div class="diagram-node"><span class="node-icon" aria-hidden="true">◎</span><div><strong>Score provider</strong><small>Match list and score data</small></div></div>
+          <span class="connector" aria-hidden="true"></span>
+          <div class="diagram-node"><span class="node-icon" aria-hidden="true">{ }</span><div><strong>Isolated parser</strong><small>Validate identity and match phase</small></div></div>
+          <span class="connector" aria-hidden="true"></span>
+          <div class="diagram-node diagram-active"><span class="node-icon" aria-hidden="true">◷</span><div><strong>Background service worker</strong><small>Shared scheduler · Verified score cache</small></div></div>
+          <span class="connector" aria-hidden="true"></span>
+          <div class="diagram-tabs"><span>Tab A</span><span>Tab B</span><span>Tab C</span></div>
+          <p class="diagram-caption">Shadow DOM widget in each tab</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="validation wrap" aria-labelledby="validation-title">
+      <div><p class="section-kicker">Validation</p><h2 id="validation-title">Tested for more than the happy path.</h2><p>LiveScore preserves a verified score and its original timestamp when switching matches or losing the source. It backs off on errors and resumes normal polling after recovery.</p></div>
+      <div class="test-results">
+        <div class="test-stat"><strong>25/25</strong><span>Automated tests passed</span><small>v1.1.4 development checkpoint</small></div>
+        <ul><li><span class="check-mark">✓</span><div><strong>Actual Chrome checks</strong><small>Match selection, two-domain synchronization, keyboard navigation and compact/expanded layout at 320 CSS px.</small></div></li><li><span class="check-mark">✓</span><div><strong>Simulated failure scenarios</strong><small>20-tab request deduplication, source outage and recovery, completed match transitions.</small></div></li></ul>
+        <p class="test-note">Development build, not published on the Chrome Web Store. Extended live monitoring and real provider outages have not been verified. The public demo uses fictional scores only and makes no provider requests.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>LiveScore<span class="brand-period">.</span></a><p>An independent project by Rahul CV.</p><a class="repo-link" href="https://github.com/rahulcv1003/livescore-floating-widget">Project on GitHub <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>
