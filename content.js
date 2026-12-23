@@ -478,7 +478,6 @@ function ensureHostMounted(host) {
         mountTarget.appendChild(host);
     }
 
-    applyHostStyles(host);
 }
 
 function injectWidget() {
@@ -486,6 +485,7 @@ function injectWidget() {
 
     const host = document.createElement('div');
     host.id = HOST_ID;
+    applyHostStyles(host);
     ensureHostMounted(host);
 
     const shadow = host.attachShadow({ mode: 'open' });
@@ -513,7 +513,7 @@ function initWidgetLogic(shadow, host) {
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
 
-    const watchdog = window.setInterval(ensureVisible, 1500);
+    const watchdog = window.setInterval(() => { if (!host.isConnected) ensureVisible(); }, 1500);
 
     window.addEventListener('pageshow', ensureVisible);
     window.addEventListener('focus', ensureVisible);
@@ -521,7 +521,7 @@ function initWidgetLogic(shadow, host) {
 
     const widgetInfo = {
         activeMatch: null,
-        currentScoreData: null
+        currentScoreData: null, error: null
     };
 
     const widget = shadow.getElementById('livescore-widget');
@@ -588,7 +588,10 @@ function initWidgetLogic(shadow, host) {
     }
 
     function getPhaseLabel(scoreData) {
-        if (!scoreData) return 'Live';
+        if (!scoreData) return 'Loading';
+        if (scoreData.phase === 'upcoming') return 'Soon';
+        if (scoreData.phase === 'break') return 'Break';
+        if (scoreData.phase === 'abandoned') return 'Abandoned';
         if (scoreData.isEnded) return 'Final';
         const status = (scoreData.status || '').toLowerCase();
         if (status.includes('preview') || status.includes('starting')) return 'Soon';
@@ -599,7 +602,7 @@ function initWidgetLogic(shadow, host) {
     }
 
     function setPulseState(scoreData) {
-        const shouldPulse = !scoreData?.isEnded;
+        const shouldPulse = scoreData?.phase === 'live';
         pulseDot.classList.toggle('hidden', !shouldPulse);
         minPulse.classList.toggle('hidden', !shouldPulse);
     }
@@ -625,7 +628,7 @@ function initWidgetLogic(shadow, host) {
 
         const displayScore = formatScoreText(s?.scoreString) || 'Loading...';
         const miniDisplayScore = getMinimizedScore(s);
-        const phaseLabel = getPhaseLabel(s);
+        const phaseLabel = widgetInfo.error ? 'Stale' : getPhaseLabel(s);
 
         minTitle.textContent = getCompactTitle(m.title);
         minPhase.textContent = phaseLabel;
@@ -633,10 +636,10 @@ function initWidgetLogic(shadow, host) {
         expTitle.textContent = m.title;
         expScore.textContent = displayScore;
         expPhase.textContent = phaseLabel;
-        expStatus.textContent = formatStatusText(s?.status) || 'Tracking the latest ball-by-ball state.';
+        expStatus.textContent = [formatStatusText(s?.status), widgetInfo.error ? 'Source unavailable - last known score' : '', s?.fetchedAt ? 'Synced ' + new Date(s.fetchedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''].filter(Boolean).join(' � ') || 'Waiting for verified score data.';
         expBatters.textContent = s?.batters || 'Waiting for batting details';
         expBowler.textContent = s?.bowler || 'Waiting for bowling details';
-        setPulseState(s);
+        setPulseState(widgetInfo.error ? null : s);
     }
 
     // Connect to Background
@@ -644,6 +647,7 @@ function initWidgetLogic(shadow, host) {
         if (response) {
             widgetInfo.activeMatch = response.activeMatch;
             widgetInfo.currentScoreData = response.currentScoreData;
+            widgetInfo.error = response.error;
             render();
         }
     });
@@ -652,6 +656,7 @@ function initWidgetLogic(shadow, host) {
         if (msg.type === 'SCORE_UPDATE' || msg.type === 'NO_MATCHES') {
             widgetInfo.activeMatch = msg.activeMatch;
             widgetInfo.currentScoreData = msg.currentScoreData;
+            widgetInfo.error = msg.error;
             render();
         }
     });
@@ -789,4 +794,7 @@ if (document.readyState === 'loading') {
 } else {
     injectWidget();
 }
+
+
+
 

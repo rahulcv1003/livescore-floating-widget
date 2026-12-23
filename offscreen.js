@@ -1,38 +1,27 @@
-import { parseLiveMatches, parseMatchScore } from './src/utils/dom-selectors.js';
-
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.type === 'FETCH_MATCHES') {
-        fetch('https://www.cricbuzz.com/cricket-match/live-scores')
-            .then(res => res.text())
-            .then(html => {
-                const matches = parseLiveMatches(html);
-                if (matches.length > 0) {
-                    sendResponse({ success: true, matches });
-                } else {
-                    return fetch('https://www.cricbuzz.com/cricket-match/live-scores/recent-matches')
-                        .then(res => res.text())
-                        .then(html2 => {
-                            const recentMatches = parseLiveMatches(html2).slice(0, 5); // Take top 5
-                            sendResponse({ success: true, matches: recentMatches });
-                        });
-                }
-            })
-            .catch(err => {
-                sendResponse({ success: false, error: err.message });
-            });
-        return true; // async response
-    }
-
-    if (request.type === 'FETCH_SCORE') {
-        fetch(request.url)
-            .then(res => res.text())
-            .then(html => {
-                const scoreData = parseMatchScore(html);
-                sendResponse({ success: true, data: scoreData });
-            })
-            .catch(err => {
-                sendResponse({ success: false, error: err.message });
-            });
-        return true; // async response
-    }
+import {parseLiveMatches,parseMatchScore} from './src/utils/dom-selectors.js';
+import {canonicalMatch} from './src/utils/match-state.js';
+async function fetchPage(url) {
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try {
+    const result=await fetch(url,{signal:controller.signal,credentials:'omit'});
+    if(!result.ok) throw Error('Source HTTP '+result.status);
+    return await result.text();
+  } finally {clearTimeout(timeout);}
+}
+chrome.runtime.onMessage.addListener((request,sender,respond)=>{
+  if(sender.id!==chrome.runtime.id || sender.tab) return;
+  if(request.type==='FETCH_MATCHES') {
+    fetchPage('https://www.cricbuzz.com/cricket-match/live-scores')
+      .then(html=>{const matches=parseLiveMatches(html); if(!matches.length) throw Error('Match list unavailable');return matches;})
+      .then(matches=>respond({success:true,matches})).catch(e=>respond({success:false,error:e.message}));
+    return true;
+  }
+  if(request.type==='FETCH_SCORE') {
+    const match=canonicalMatch(request.url);
+    if(!match){respond({success:false,error:'Invalid match URL'});return;}
+    fetchPage(match.url).then(html=>parseMatchScore(html)).then(data=>respond({success:true,data})).catch(e=>respond({success:false,error:e.message}));
+    return true;
+  }
 });
+

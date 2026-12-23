@@ -10,51 +10,25 @@ export const SELECTORS = {
     BOWLER: '.cb-min-bowl-rw .cb-font-12'
 };
 
+import { canonicalMatch, phaseOf, isFinished } from './match-state.js';
+
 export function parseLiveMatches(htmlString) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(htmlString, 'text/html');
-
-    // We can look at the main live scores page layout.
-    // Each match is usually in a div card.
-
-    const matches = [];
-    // Often Cricbuzz has <a> tags with class 'cb-mtch-crd-hdr' or similar. 
-    // Let's grab all links pointing to live scores.
-    const matchLinks = doc.querySelectorAll('a[href^="/live-cricket-scores/"]');
-
-    const seenUrls = new Set();
-
-    for (const link of matchLinks) {
-        let url = link.getAttribute('href');
-        if (!url.startsWith('http')) {
-            url = 'https://www.cricbuzz.com' + url;
-        }
-
-        // Remove tracking params
-        url = url.split('?')[0];
-
-        if (seenUrls.has(url)) continue;
-
-        let title = link.getAttribute('title') || link.innerText.trim();
-        // Fallback: if title is empty, maybe the link is wrapping text
-        if (!title) title = link.textContent.trim();
-
-        if (title && url.includes('/live-cricket-scores/')) {
-            // exclude sub-links like scorecard, full-commentary unless it's the main match url
-            if (!url.includes('live-cricket-scorecard') && !url.includes('live-cricket-full-commentary')) {
-                seenUrls.add(url);
-                matches.push({
-                    id: url.split('/')[4],
-                    url: url,
-                    title: title
-                });
-            }
-        }
+    const doc = new DOMParser().parseFromString(htmlString, 'text/html');
+    const matches = new Map();
+    for (const link of doc.querySelectorAll('a[href^="/live-cricket-scores/"]')) {
+        const identity=canonicalMatch(link.getAttribute('href'));
+        if(!identity) continue;
+        const title=(link.getAttribute('title')||link.textContent||'').trim();
+        if(!title) continue;
+        const cardStatus=link.querySelector('.text-cbTxtLive,.text-cbLive,.text-cbPreview,.text-cbTextLink');
+        const status=cardStatus?.textContent.trim() || title.split(' - ').at(-1);
+        const phase=phaseOf(status,{live:!!link.querySelector('.cbPlusLiveTag,.text-cbTxtLive,.text-cbLive'),preview:!!link.querySelector('.text-cbPreview')});
+        const previous=matches.get(identity.id);
+        const priority={unknown:0,upcoming:1,live:2,break:3,final:4,abandoned:4};
+        if(!previous || priority[phase]>priority[previous.phase]) matches.set(identity.id,{...identity,title:title.split(' - ')[0].trim(),status,phase});
     }
-
-    return matches;
+    return [...matches.values()];
 }
-
 export function parseMatchScore(htmlString) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlString, 'text/html');
@@ -181,5 +155,9 @@ export function parseMatchScore(htmlString) {
         s.scoreString = s.status;
     }
     
+    s.phase = phaseOf(s.status, {live:!!liveStatus,completed:!!mcomplete,preview:!!doc.querySelector('.text-cbPreview')});
+    s.isEnded = isFinished(s);
     return s;
 }
+
+
