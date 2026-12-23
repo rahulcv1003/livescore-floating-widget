@@ -1,16 +1,17 @@
 import {chooseMatch} from './src/utils/ranking.js';
 import {canonicalMatch,normalizeScore,intervals,isFinished} from './src/utils/match-state.js';
 
-const KEY='trackerState', ALARM='tracker-tick';
-let state={activeMatch:null,score:null,matches:[],pinned:false,paused:false,preferences:{teams:[],competitions:[]},error:null,failures:0,discoveredAt:0};
+const KEY='trackerState', ALARM='tracker-tick', DISCOVERY_INTERVAL=120000, SCORE_MIN_INTERVAL=10000;
+let state={activeMatch:null,score:null,matches:[],pinned:false,paused:false,preferences:{teams:[],competitions:[]},error:null,failures:0,discoveredAt:0,listError:null,listFailures:0,nextDiscoveryAt:0,terminalMatches:[],scoreRequests:[]};
 let generation=0, working=null, offscreen=null, pending=false;
 const ready=chrome.storage.local.get([KEY,'activeMatch','currentScoreData','manualOverride']).then(data=>{
   if(data[KEY]) state={...state,...data[KEY]};
   else if(data.activeMatch && canonicalMatch(data.activeMatch.url)) {
     state.activeMatch=data.activeMatch;state.pinned=!!data.manualOverride;
   }
+  if(state.activeMatch && state.score?.matchId===state.activeMatch.id && isFinished(state.score))rememberTerminal(state.activeMatch,state.score);
 });
-function snapshot(){return {activeMatch:state.activeMatch,currentScoreData:state.score,matches:state.matches,pinned:state.pinned,paused:state.paused,preferences:state.preferences,error:state.error};}
+function snapshot(){return {activeMatch:state.activeMatch,currentScoreData:state.score,matches:state.matches,pinned:state.pinned,paused:state.paused,preferences:state.preferences,error:state.error||(!state.activeMatch?state.listError:null),listError:state.listError};}
 async function publish(){
   await chrome.storage.local.set({[KEY]:state});
   const tabs=await chrome.tabs.query({});
@@ -31,48 +32,77 @@ async function request(type,extra={}){
   return response;
 }
 function select(match,pinned){
-  if(state.activeMatch?.id!==match?.id){generation++;state.score=null;}
-  state.activeMatch=match;state.pinned=pinned;state.error=null;
+  if(state.activeMatch?.id!==match?.id){generation++;state.score=null;state.error=null;state.failures=0;}
+  state.activeMatch=match;state.pinned=pinned;
+}
+function applyTerminalMatches(matches){
+  return matches.map(match=>{const finished=state.terminalMatches.find(m=>m.id===match.id);return finished?{...match,phase:finished.phase,status:finished.status}:match;});
+}
+function rememberTerminal(match,score){
+  state.terminalMatches=[...state.terminalMatches.filter(m=>m.id!==match.id),{id:match.id,phase:score.phase,status:score.status}].slice(-100);
+  state.matches=applyTerminalMatches(state.matches);
 }
 async function schedule(){
-  await chrome.alarms.create(ALARM,{delayInMinutes:intervals(state)});
+  const timing=state.paused?{...state,error:null}:!state.activeMatch&&state.listError?{...state,error:state.listError,failures:state.listFailures}:state;
+  await chrome.alarms.create(ALARM,{delayInMinutes:intervals(timing)});
 }
-async function tick(force=false){
+function launchTick(queue=false){void tick(queue).catch(error=>console.warn('LiveScore refresh:',error.message));}
+async function tick(queue=false){
   await ready;
-  if(working){pending ||= force;return working;}
+  if(working){pending ||= queue;return working;}
   working=(async()=>{
     let token=generation;
     try {
       if(state.paused) return;
-      if(force || Date.now()-state.discoveredAt>300000 || !state.matches.length){
-        const {matches}=await request('FETCH_MATCHES');
-        if(token!==generation)return;
-        state.matches=matches;state.discoveredAt=Date.now();
-        if(!state.pinned) select(chooseMatch(matches,state.activeMatch,state.preferences),false);
+      const now=Date.now();
+      if(now-state.discoveredAt>=DISCOVERY_INTERVAL && now>=state.nextDiscoveryAt){
+        // Reserve this interval before requesting; a concurrent match change
+        // must not cause a second discovery request immediately afterwards.
+        state.nextDiscoveryAt=now+DISCOVERY_INTERVAL;
+        try {
+          const {matches}=await request('FETCH_MATCHES');
+          if(token!==generation)return;
+          if(!Array.isArray(matches))throw Error('Match list could not be verified');
+          state.matches=applyTerminalMatches(matches);state.discoveredAt=Date.now();state.listError=null;state.listFailures=0;state.nextDiscoveryAt=0;
+          if(!state.pinned) select(chooseMatch(state.matches,state.activeMatch,state.preferences),false);
+        }catch(e){
+          if(token!==generation)return;
+          state.listError=e.message;state.listFailures=(state.listFailures||0)+1;
+          state.nextDiscoveryAt=Date.now()+Math.min(15,2**Math.min(state.listFailures,4))*60000;
+        }
       }
       token=generation;
       const match=state.activeMatch, scoreToken=generation;
       if(match && !isFinished(state.score)){
+        const requestedAt=state.scoreRequests.find(item=>item.id===match.id)?.at;
+        if(requestedAt!=null&&Date.now()-requestedAt<SCORE_MIN_INTERVAL)return;
+        state.scoreRequests=[...state.scoreRequests.filter(item=>item.id!==match.id),{id:match.id,at:Date.now()}].slice(-100);
         const {data}=await request('FETCH_SCORE',{url:match.url});
         if(scoreToken!==generation || match.id!==state.activeMatch?.id)return;
         const score=normalizeScore(data,match);
         if(!score) throw Error('Score could not be verified');
         state.score=score;
-        state.activeMatch={...match,phase:score.phase};
-        if(isFinished(score)) state.pinned=false;
+        state.activeMatch={...match,phase:score.phase,status:score.status};
+        state.matches=state.matches.map(m=>m.id===match.id?{...m,phase:score.phase,status:score.status}:m);
+        if(isFinished(score))rememberTerminal(match,score);
       }
       state.error=null;state.failures=0;
+      if(!state.pinned&&isFinished(state.score)){
+        const next=chooseMatch(state.matches,null,state.preferences);
+        select(next,false);
+        if(next)pending=true;
+      }
     }catch(e){
       if(token===generation){state.error=e.message;state.failures=(state.failures||0)+1;}
     }finally{
-      await publish();await schedule();
+      try{await publish();}finally{await schedule();}
     }
-  })().finally(()=>{working=null;if(pending){pending=false;void tick(true);}});
+  })().finally(()=>{working=null;if(pending){pending=false;launchTick();}});
   return working;
 }
-chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===ALARM)void tick();});
-chrome.runtime.onInstalled.addListener(()=>{void tick(true);});
-chrome.runtime.onStartup.addListener(()=>{void tick(true);});
+chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===ALARM)launchTick();});
+chrome.runtime.onInstalled.addListener(()=>{launchTick(true);});
+chrome.runtime.onStartup.addListener(()=>{launchTick(true);});
 chrome.runtime.onMessage.addListener((req,sender,respond)=>{
   if(sender.id!==chrome.runtime.id)return;
   if(!['GET_STATE','CHANGE_MATCH','GET_ALL_LIVE_MATCHES','SET_AUTO','SET_PREFERENCES','SET_PAUSED'].includes(req.type))return;
@@ -80,10 +110,10 @@ chrome.runtime.onMessage.addListener((req,sender,respond)=>{
     await ready;
     if(req.type==='GET_STATE'){
       respond(snapshot());
-      if(!await chrome.alarms.get(ALARM) && !working) void tick();
+      if(!await chrome.alarms.get(ALARM) && !working) launchTick();
       return;
     }
-    if(req.type==='GET_ALL_LIVE_MATCHES'){respond({matches:state.matches,error:state.error});if(!state.matches.length)void tick(true);return;}
+    if(req.type==='GET_ALL_LIVE_MATCHES'){respond({matches:state.matches,error:state.listError});if(!state.matches.length&&!state.activeMatch)launchTick();return;}
     if(req.type==='CHANGE_MATCH'){
       const match=state.matches.find(m=>m.id===req.match?.id && canonicalMatch(m.url));
       if(!match){respond({success:false});return;}
@@ -96,7 +126,7 @@ chrome.runtime.onMessage.addListener((req,sender,respond)=>{
       if(!state.pinned) select(chooseMatch(state.matches,state.activeMatch,state.preferences),false);
     }
     if(req.type==='SET_PAUSED'){generation++;state.paused=!!req.paused;}
-    await publish();respond({success:true,...snapshot()});void tick(true);
+    try{await publish();respond({success:true,...snapshot()});}finally{launchTick(true);}
   })().catch(e=>respond({success:false,error:e.message}));
   return true;
 });
@@ -106,7 +136,7 @@ chrome.commands?.onCommand.addListener(async command=>{
   if(command!=='toggle-widget')return;
   const {uiPrefs={}}=await chrome.storage.local.get('uiPrefs');
   const next=uiPrefs.hidden||uiPrefs.snoozeUntil>Date.now()
-    ? {...uiPrefs,hidden:false,snoozeUntil:0,autoHide:false}
+    ? {...uiPrefs,hidden:false,snoozeUntil:0}
     : {...uiPrefs,hidden:true};
   await chrome.storage.local.set({uiPrefs:next});
 });

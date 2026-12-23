@@ -9,7 +9,7 @@ A lightweight Chrome extension for following cricket while working or browsing, 
 - Searchable match browser, grouped by live, upcoming and result.
 - Light, dark and system appearance; site exclusions, snooze, pause and auto-hide.
 - Toolbar visibility controls and Alt+Shift+C shortcut.
-- Persistent state, source error and freshness labels, and a single adaptive polling scheduler.
+- Persistent state, separate discovery and score error handling, freshness labels, and a single adaptive polling scheduler.
 
 ## Development and offline validation
 
@@ -25,7 +25,7 @@ The allowlisted runtime build is created under `dist/extension` (no development 
 
 To try without live-provider network requests, run `npm run build:preview` to produce `dist/preview`. This build displays explicitly labeled fictional sample scores, has no score-provider host permission, and does not perform live requests. Load the preview folder instead of the live build to test controls.
 
-For local testing, enable Developer mode in `chrome://extensions`, then Load unpacked and select `dist/extension`. Test with a permitted score source; do not distribute as a live-data product until its provider terms and rate limits are confirmed. The current source adapter depends on Cricbuzz HTML and may stop working if its layout changes.
+For authorized local testing, enable Developer mode in `chrome://extensions`, then Load unpacked and select `dist/extension`. Do not enable the preview and live build at the same time. The current source adapter depends on Cricbuzz HTML and may stop working if its layout changes. It never sends cookies or follows redirected responses. The project maintainer reports authorization for 10-second score requests and two-minute discovery; this is not independently verified. The default live-score alarm uses Chrome's reliable 30-second minimum and request guards enforce the per-match floor. Public distribution requires separate confirmation of the applicable permissions.
 
 ## Architecture
 
@@ -40,6 +40,6 @@ The extension uses local storage for match state, preferences and position. It d
 
 ## Status
 
-Development checkpoint, not a Chrome Web Store release. Browser-level visual and live-provider validation remain pending. Data usage rights and rate limits must be established before distribution. See [ROADMAP.md](ROADMAP.md).
+Development checkpoint, not a Chrome Web Store release. The offline preview was manually loaded and tested in Chrome; the latest keyboard/responsive and scheduler changes have automated regression tests. Real score accuracy, network behavior, narrow-screen browser layout and distribution rights remain release gates. See [ROADMAP.md](ROADMAP.md).
 
 

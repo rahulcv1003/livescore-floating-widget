@@ -34,9 +34,20 @@ test('invalid response and URL are rejected; adaptive polling',()=>{
  assert.equal(canonicalMatch('/live-cricket-scores/15/team-vs-team?x=1').id,'15');
  assert.equal(phaseOf('Rain delay'),'break');
  assert.equal(intervals({score:{phase:'live'},activeMatch:{id:'1'}}),.5);
+ assert.equal(intervals({activeMatch:null}),2);
+ assert.equal(intervals({paused:true}),5);
  assert.equal(intervals({error:'failed',failures:3}),8);
  assert.deepEqual(parseInnings('IND 142/3(16.2)')[0],{raw:'IND 142/3(16.2)',team:'IND',runs:142,wickets:3,overs:'16.2'});
  assert.equal(parseInnings('IND 142 & 80/3')[0].runs,null);
+});
+test('toss, pending tiebreak and wrong-match results cannot be mistaken for final scores',()=>{
+ assert.equal(phaseOf('India won the toss and elected to bat'),'live');
+ assert.equal(phaseOf('Match tied; Super Over in progress'),'live');
+ assert.equal(phaseOf('India won by 5 runs'),'final');
+ assert.equal(normalizeScore({phase:'garbage',status:'Test'},{id:'1'}),null);
+ assert.equal(normalizeScore({phase:'live',matchId:'2',status:'Test'},{id:'1'}),null);
+ assert.equal(canonicalMatch('https://www.cricbuzz.com:444/live-cricket-scores/1/test'),null);
+ assert.equal(canonicalMatch('https://user@www.cricbuzz.com/live-cricket-scores/1/test'),null);
 });
 test('active match is sticky and favorites match full team name',()=>{
  const matches=[{id:'1',title:'India Tigers vs Titans',phase:'live'},{id:'2',title:'India vs Australia',phase:'live'}];
