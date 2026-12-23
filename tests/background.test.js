@@ -35,4 +35,3 @@ test('restore pin; many tabs share a single request; discard previous match resp
  assert.ok(!broadcasts.some(m=>m.activeMatch?.id==='2'&&m.currentScoreData?.scoreString==='ONE 10/0'));
  assert.equal(alarms.size,1);
 });
-

@@ -10,4 +10,3 @@ chrome.runtime.onMessage.addListener((request,sender,respond)=>{
     return true;
   }
 });
-

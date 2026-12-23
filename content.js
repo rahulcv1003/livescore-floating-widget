@@ -60,7 +60,7 @@
       <button class="icon" id="menu" title="Widget controls" aria-label="Widget controls" aria-expanded="false">${icons.more}</button>
     </header>
     <button class="compact-main" id="compact" aria-label="Expand cricket score" aria-expanded="false">
-      <div class="copy"><div class="match" id="miniTitle">Live cricket</div><div id="miniScore" class="score">-</div><div id="miniContext" class="context">Waiting for match data</div></div>
+      <div class="copy"><div class="match" id="miniTitle">Live cricket</div><div id="miniScore" class="score">—</div><div id="miniContext" class="context">Waiting for match data</div></div>
       <span class="icon">${icons.chevron}</span>
     </button>
     <div class="detail" id="detail" hidden>
@@ -116,17 +116,17 @@
     shell.classList.toggle('light',prefs.theme==='light'||(prefs.theme==='auto'&&colorQuery.matches));
     $('themeValue').textContent=prefs.theme[0].toUpperCase()+prefs.theme.slice(1);
     $('phase').className='phase '+(stale?'stale':s?.phase==='live'?'live':'');
-    $('phaseText').textContent=state.paused?'Paused':stale?'Stale':m?phaseName(s?.phase||m.phase):connected?'Idle':'Connecting';
+    $('phaseText').textContent=state.paused?'Paused':stale?'Stale':m?(m.demo?'Sample · ':'')+phaseName(s?.phase||m.phase):connected?'Idle':'Connecting';
     const age=s?.fetchedAt?Math.max(0,Math.floor((Date.now()-s.fetchedAt)/1000)):null;
     $('age').textContent=age===null?'':age<60?age+'s ago':Math.floor(age/60)+'m ago';
     const parts=scoreParts(s?.scoreString); const hasNumeric=parts.some(p=>/\d+[-/]/.test(p)||/^[A-Z]{2,}\s+\d+/.test(p));
-    const primary=hasNumeric?parts.at(-1):parts.length&&s?.phase==='upcoming'?'Starts soon':'-';
+    const primary=hasNumeric?parts.at(-1):parts.length&&s?.phase==='upcoming'?'Starts soon':'—';
     const name=m?.title||'No active match';
     $('miniTitle').textContent=name;$('title').textContent=name;
     $('miniScore').textContent=primary;
     if(previousScore&&previousScore!==primary&&s?.phase==='live'&&!stale){$('miniScore').classList.remove('flash');requestAnimationFrame(()=>$('miniScore').classList.add('flash'));}
     previousScore=primary;
-    const status=state.paused?'Tracking paused':stale?(s?.status? s.status+' � last known':'Source unavailable'):s?.status||(!m?'No live match right now':'Fetching score.');
+    const status=state.paused?'Tracking paused':stale?(s?.status? s.status+' · last known':'Source unavailable'):s?.status||(!m?'No live match right now':'Fetching score…');
     $('miniContext').textContent=status;$('status').textContent=status;
     $('innings').replaceChildren();
     if(hasNumeric) for(const part of parts){
@@ -136,9 +136,9 @@
     }
     $('playerBlock').hidden=!s?.batters&&!s?.bowler;
     $('batters').textContent=s?.batters||'Not available';$('bowler').textContent=s?.bowler||'Not available';
-    $('follow').textContent=state.pinned?'Following � Return to Auto':'Follow this match';$('follow').disabled=!m;
+    $('follow').textContent=state.pinned?'Following · Return to Auto':'Follow this match';$('follow').disabled=!m;
     $('autoState').textContent=state.pinned?'Pinned':'On';
-    try{const u=new URL(m?.url);$('source').hidden=u.protocol!=='https:'||u.hostname!=='www.cricbuzz.com';$('source').href=u.href;}catch{$('source').hidden=true;$('source').removeAttribute('href');}
+    try{const u=new URL(m?.url);$('source').hidden=m?.demo||u.protocol!=='https:'||u.hostname!=='www.cricbuzz.com';$('source').href=u.href;}catch{$('source').hidden=true;$('source').removeAttribute('href');}
     if(!$('picker').hidden)renderMatches();requestAnimationFrame(clamp);
   }
   function renderMatches(){
@@ -149,7 +149,7 @@
       const entries=(state.matches||[]).filter(m=>phases.includes(m.phase)&&m.title.toLowerCase().includes(q));
       if(!entries.length)continue;
       const heading=document.createElement('div');heading.className='label';heading.textContent=label;$('matchList').append(heading);
-      for(const m of entries){count++;const btn=document.createElement('button');btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));btn.textContent=m.title;const small=document.createElement('small');small.textContent=phaseName(m.phase)+(m.status&&m.status!==m.title?' � '+m.status:'');btn.append(small);btn.onclick=async()=>{const result=await send({type:'CHANGE_MATCH',match:{id:m.id}});if(result?.success){state={...state,...result};togglePanel('picker',false);render();}};$('matchList').append(btn);}
+      for(const m of entries){count++;const btn=document.createElement('button');btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));btn.textContent=m.title;const small=document.createElement('small');small.textContent=phaseName(m.phase)+(m.status&&m.status!==m.title?' · '+m.status:'');btn.append(small);btn.onclick=async()=>{const result=await send({type:'CHANGE_MATCH',match:{id:m.id}});if(result?.success){state={...state,...result};togglePanel('picker',false);render();}};$('matchList').append(btn);}
     }
     if(!count){const empty=document.createElement('div');empty.className='notice';empty.textContent=q?'No matching teams':state.error?'Match source unavailable':'No matches found';$('matchList').append(empty);}
   }

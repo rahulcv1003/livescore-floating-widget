@@ -35,4 +35,3 @@ export function parseInnings(text='') {
     return {raw,team:m[1].trim(),runs:Number(m[2]),wickets:m[3]===undefined?null:Number(m[3]),overs:m[4]||null};
   });
 }
-

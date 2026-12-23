@@ -23,4 +23,3 @@ export const cricbuzzProvider={
     return parseMatchScore(await fetchPage(match.url));
   }
 };
-

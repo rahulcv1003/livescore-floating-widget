@@ -28,7 +28,7 @@ test('widget renders, expands, filters, follows, hides, restores, and remounts w
  assert.equal($('innings').children.length,2);
  $('switch').click();await flush();assert.match($('matchList').textContent,/Upcoming/);
  $('search').value='England';$('search').dispatchEvent(new w.Event('input'));assert.equal($('matchList').querySelectorAll('button').length,1);
- $('matchList').querySelector('button').click();await flush();assert.match($('title').textContent,/England/);assert.equal($('follow').textContent,'Following � Return to Auto');
+ $('matchList').querySelector('button').click();await flush();assert.match($('title').textContent,/England/);assert.equal($('follow').textContent,'Following · Return to Auto');
  $('menu').click();$('hideAll').click();await flush();assert.equal(host.style.display,'none');
  change({uiPrefs:{newValue:{hidden:false,autoHide:false,theme:'light'}}},'local');assert.equal(host.style.display,'block');assert.ok(s.querySelector('.shell').classList.contains('light'));
  host.style.left='120px';host.style.top='80px';host.remove();await flush();assert.equal(w.document.getElementById('livescore-ext-host'),host);assert.equal(host.style.left,'120px');

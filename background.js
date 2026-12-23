@@ -110,4 +110,3 @@ chrome.commands?.onCommand.addListener(async command=>{
     : {...uiPrefs,hidden:true};
   await chrome.storage.local.set({uiPrefs:next});
 });
-

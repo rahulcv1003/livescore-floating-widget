@@ -17,4 +17,3 @@ coverage/
 src/utils/dom-selectors-cjs.js
 .env
 *.log
-

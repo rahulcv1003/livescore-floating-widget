@@ -15,4 +15,3 @@ export function chooseMatch(matches, current, preferences) {
   const live=rankMatches(matches.filter(isActive),preferences);
   return live.find(m=>m.id===current?.id)||live[0]||null;
 }
-

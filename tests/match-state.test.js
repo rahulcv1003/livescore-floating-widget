@@ -43,4 +43,3 @@ test('active match is sticky and favorites match full team name',()=>{
  assert.equal(chooseMatch(matches,null,{teams:['India']}).id,'2');
  assert.equal(chooseMatch(matches,matches[0],{teams:['India']}).id,'1');
 });
-

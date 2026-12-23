@@ -24,4 +24,3 @@ for(const size of [16,32,48,128]){
   const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',hdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
   const name=size===128?'icon.png':'icon'+size+'.png';fs.writeFileSync(path.join(root,'icons',name),png);
 }
-

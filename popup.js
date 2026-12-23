@@ -3,7 +3,7 @@ let prefs={theme:'auto',autoHide:true,hidden:false,snoozeUntil:0,blockedSites:[]
 const send=req=>chrome.runtime.sendMessage(req);
 const feedback=s=>{$('feedback').textContent=s;};
 async function update(patch){prefs={...prefs,...patch};await chrome.storage.local.set({uiPrefs:prefs});render();}
-function render(){for(const k of ['hidden','autoHide'])$(k).checked=!!prefs[k];$('theme').value=prefs.theme;$('blocked').checked=prefs.blockedSites.includes(hostname);$('blocked').disabled=!hostname;$('paused').checked=!!state.paused;$('auto').disabled=!state.pinned;$('summary').textContent=state.activeMatch?.title||'Cricket at a glance';$('show').textContent=prefs.snoozeUntil>Date.now()?'Resume widget':'Show widget';}
+function render(){for(const k of ['hidden','autoHide'])$(k).checked=!!prefs[k];$('theme').value=prefs.theme;$('blocked').checked=prefs.blockedSites.includes(hostname);$('blocked').disabled=!hostname;$('paused').checked=!!state.paused;$('auto').disabled=!state.pinned;$('summary').textContent=state.activeMatch?.demo?'Offline sample scores':state.activeMatch?.title||'Cricket at a glance';$('show').textContent=prefs.snoozeUntil>Date.now()?'Resume widget':'Show widget';}
 (async()=>{
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
   try{const u=new URL(tab.url);if(['https:','http:'].includes(u.protocol))hostname=u.hostname;}catch{}
