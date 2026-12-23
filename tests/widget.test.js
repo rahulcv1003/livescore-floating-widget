@@ -31,6 +31,7 @@ async function mount(t,{sample=false}={}){
 test('widget renders, expands, filters, follows, hides, restores, and remounts without losing position',async t=>{
  const widget=await mount(t),{w,host,s,$,flush,change,receive}=widget;
  assert.equal($('miniScore').textContent,'IND 142/3 (16.2)');
+ assert.equal($('miniPrevious').textContent,'AUS 169/7 (20)');assert.equal($('miniPrevious').hidden,false);
  $('compact').click();assert.equal($('detail').hidden,false);
  assert.equal($('innings').children.length,2);
  $('switch').click();await flush();assert.match($('matchList').textContent,/Upcoming/);
@@ -40,7 +41,7 @@ test('widget renders, expands, filters, follows, hides, restores, and remounts w
  assert.equal($('matchList').querySelector('button'),matchButton,'refresh must preserve the interactive row');
  assert.equal(s.activeElement,matchButton,'refresh must preserve keyboard focus');
  assert.match(matchButton.textContent,/15:00/,'updated status must still render');
- $('matchList').querySelector('button').click();await flush();assert.match($('title').textContent,/England/);assert.equal($('follow').textContent,'Following · Return to Auto');
+ $('matchList').querySelector('button').click();await flush();assert.match($('title').textContent,/England/);assert.equal($('follow').textContent,'Following � Return to Auto');
  $('menu').click();$('hideAll').click();await flush();assert.equal(host.style.display,'none');
  change({uiPrefs:{newValue:{hidden:false,autoHide:false,theme:'light'}}},'local');assert.equal(host.style.display,'block');assert.ok(s.querySelector('.shell').classList.contains('light'));
  host.style.left='120px';host.style.top='80px';host.remove();await flush();assert.equal(w.document.getElementById('livescore-ext-host'),host);assert.equal(host.style.left,'120px');
@@ -60,6 +61,23 @@ test('keyboard focus follows visible widget controls; Escape closes one level at
  escape();assert.equal($('detail').hidden,true);assert.equal(s.activeElement,$('compact'));
  $('switch').click();await flush();$('matchList').querySelector('button:last-child').click();await flush();assert.equal($('picker').hidden,true);assert.equal(s.activeElement,$('compact'));
  $('compact').click();$('switch').click();await flush();$('matchList').querySelector('button').click();await flush();assert.equal(s.activeElement,$('title'));
+});
+
+test('compact score distinguishes safely parsed prior innings, nonnumeric phases, and paused/stale status',async t=>{
+ const {s,$,receive,state}=await mount(t);
+ const base={...state.currentScoreData,matchId:'1'};
+ receive({currentScoreData:{...base,scoreString:'IND 142 & 80/3, AUS 150/2'}});
+ assert.equal($('miniPrevious').hidden,true,'ambiguous prior innings must not be presented as a clean comparison');
+ receive({activeMatch:{...fixtures[0],status:'India opt to bat'},currentScoreData:null});
+ assert.equal($('miniScore').textContent,'Before play');assert.equal($('miniScore').classList.contains('no-score'),true);
+ assert.match($('miniContext').textContent,/Match listing.*India opt to bat/);
+ receive({activeMatch:fixtures[1],currentScoreData:null});
+ assert.equal($('miniScore').textContent,'Starts soon');assert.equal($('miniPrevious').hidden,true);
+ receive({activeMatch:fixtures[0],currentScoreData:{...base,scoreString:'',status:'Awaiting ball-by-ball update'}});
+ assert.equal($('miniScore').textContent,'Waiting for score');
+ receive({paused:true,currentScoreData:{...base,scoreString:'IND 150/3'}});
+ assert.equal(s.querySelector('.shell').dataset.state,'paused');assert.equal($('phase').classList.contains('live'),false);
+ receive({paused:false,error:'network'});assert.equal(s.querySelector('.shell').dataset.state,'stale');assert.match($('miniContext').textContent,/last known/);
 });
 
 test('widget dimensions account for scrollbar-reduced viewport space on resize',async t=>{

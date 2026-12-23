@@ -17,41 +17,46 @@
     :host{all:initial;--ls-edge:20px;color-scheme:dark;font-family:Inter,"Segoe UI",system-ui,sans-serif}
     @media(max-width:390px),(max-height:480px){:host{--ls-edge:8px}}
     *{box-sizing:border-box} [hidden]{display:none!important}
-    .shell{--bg:#151a1e;--surface:#1b2227;--fg:#f1f4f5;--muted:#9ba7ad;--line:#343d42;--accent:#90d4b1;--red:#f0aa91;--shadow:0 9px 28px #0004;position:relative;width:min(312px,calc(var(--ls-client-w,100vw) - var(--ls-edge) - var(--ls-edge)));max-height:calc(var(--ls-client-h,100vh) - var(--ls-edge) - var(--ls-edge));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);font-size:13px;line-height:1.35;overflow:auto;isolation:isolate}
-    .shell.light{--bg:#fbfbf9;--surface:#efefeb;--fg:#1e272a;--muted:#606d70;--line:#d8dfdc;--accent:#176847;--red:#a3422c;--shadow:0 9px 28px #14292026}
+    .shell{--bg:#151b20;--surface:#202a30;--fg:#f4f6f6;--muted:#a6b1b7;--line:#35434a;--accent:#a5e1bd;--red:#ffc0a8;--shadow:0 2px 4px #0003,0 12px 32px #0005;position:relative;width:min(312px,calc(var(--ls-client-w,100vw) - var(--ls-edge) - var(--ls-edge)));max-height:calc(var(--ls-client-h,100vh) - var(--ls-edge) - var(--ls-edge));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font-size:13px;line-height:1.45;overflow:auto;isolation:isolate;color-scheme:dark;scrollbar-width:thin}
+    .shell.light{--bg:#fff;--surface:#f1f4f1;--fg:#182523;--muted:#52625e;--line:#dbe3de;--accent:#1c6945;--red:#9b3924;--shadow:0 2px 4px #14292012,0 12px 30px #14292020;color-scheme:light}
     .shell.expanded{width:min(350px,calc(var(--ls-client-w,100vw) - var(--ls-edge) - var(--ls-edge)))}
     button,a,input{font:inherit} button{border:0;background:none;color:inherit;cursor:pointer}
-    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:5px}
     button:hover{background:var(--surface)} button:disabled{opacity:.5;cursor:default}
-    .icon{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:5px;color:var(--muted);flex:none}
+    .icon{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--muted);flex:none}
     svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
-    .drag{touch-action:none;cursor:grab;width:22px;height:26px;color:var(--muted);display:grid;place-items:center;flex:none}
+    .drag{touch-action:none;cursor:grab;width:24px;height:32px;color:var(--muted);display:grid;place-items:center;flex:none}
     .drag svg{width:13px;stroke:none}.drag:active{cursor:grabbing}
-    header{display:flex;align-items:center;gap:5px;padding:7px 9px 0}
-    .phase{font-size:10px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.065em}
+    header{display:flex;align-items:center;gap:5px;padding:5px 9px 3px}
+    .phase{font-size:10px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;min-width:0}
+    .phase #phaseText{overflow:hidden;text-overflow:ellipsis}
     .phase.live{color:var(--accent)}.phase.stale{color:var(--red)}
     .dot{height:6px;width:6px;background:currentColor;border-radius:50%}.phase:not(.live) .dot{display:none}
-    .push{flex:1}.tiny{font-size:11px;color:var(--muted)}
-    .compact-main{width:100%;text-align:left;padding:1px 13px 10px 32px;display:flex;gap:10px;align-items:center}
-    .copy{flex:1;min-width:0}.match{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .score{font-size:21px;letter-spacing:-.055em;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;line-height:1.12}
-    .context{font-size:11px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
-    .detail{padding:6px 14px 14px}.detail .match{font-size:14px;font-weight:600;color:var(--fg);white-space:normal;margin:6px 0 10px}
-    .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0}
-    .team{font-size:12px;color:var(--muted);font-weight:550}.value{font-size:21px;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-    .status{background:var(--surface);border-radius:6px;padding:8px 9px;font-size:12px;color:var(--accent);margin:7px 0 12px;overflow-wrap:anywhere}
+    .push{flex:1}.tiny{font-size:10px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .compact-main{width:100%;text-align:left;padding:3px 9px 13px 15px;display:flex;gap:7px;align-items:center;border-radius:0 0 11px 11px}
+    .copy{flex:1;min-width:0}.match{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .score{font-size:24px;letter-spacing:-.04em;font-weight:725;font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.16;overflow-wrap:anywhere}
+    .score.no-score{font-size:19px;letter-spacing:-.025em;font-weight:650}
+    .previous{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px;overflow-wrap:anywhere}
+    .context{font-size:11px;color:var(--fg);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:6px;overflow-wrap:anywhere}
+    .shell[data-state=live] .context,.shell[data-state=live] .status{color:var(--accent)}
+    .shell[data-state=stale] .context,.shell[data-state=stale] .status{color:var(--red)}
+    .detail{padding:4px 15px 15px}.detail .match{font-size:15px;font-weight:650;color:var(--fg);white-space:normal;overflow-wrap:anywhere;margin:5px 0 11px}
+    .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+    .row:last-child{border:0}.team{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}.value{font-size:23px;letter-spacing:-.035em;font-weight:725;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;min-width:0}
+    .status{background:var(--surface);border-radius:6px;padding:9px 10px;font-size:12px;color:var(--fg);margin:7px 0 12px;overflow-wrap:anywhere}
     .label{font-size:10px;text-transform:uppercase;letter-spacing:.065em;color:var(--muted);font-weight:650;margin:11px 0 4px}
     .players{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
     .rule{height:1px;background:var(--line);margin:10px 0}
-    .actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.action{font-size:11px;border:1px solid var(--line);padding:6px 8px;border-radius:6px;white-space:nowrap}.action.primary{color:var(--accent);border-color:var(--accent)}
+    .actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.action{font-size:11px;border:1px solid var(--line);padding:8px 9px;border-radius:6px;white-space:nowrap;min-height:32px}.action.primary{color:var(--accent);border-color:var(--accent);font-weight:600}
     .source{color:var(--muted);text-decoration:none;font-size:11px;display:flex;align-items:center;gap:3px}.source svg{width:13px;height:13px}
     .panel{padding:11px 13px 13px;border-top:1px solid var(--line)}.panelhead{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:650}
     input{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 9px;border-radius:6px;margin:8px 0}
-    .list{max-height:220px;overflow:auto}.list button{display:block;text-align:left;width:100%;padding:8px 5px;border-bottom:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere}.list button[aria-current=true]{color:var(--accent)}.list small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-    .menuitem{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;font-size:12px;padding:8px 5px;border-radius:4px}
+    .list{max-height:220px;overflow:auto;scrollbar-width:thin}.list button{display:block;text-align:left;width:100%;padding:9px 8px;border-bottom:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere}.list button[aria-current=true]{color:var(--accent);background:var(--surface);box-shadow:inset 2px 0 var(--accent);font-weight:650}.list small{display:block;color:var(--muted);font-size:11px;margin-top:4px;font-weight:400}
+    .menuitem{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;font-size:12px;padding:9px 7px;border-radius:5px;min-height:34px}
     .menuitem span{color:var(--muted);font-size:11px}.notice{font-size:11px;color:var(--muted);padding:8px 0}
     .feedback{font-size:11px;color:var(--red);overflow-wrap:anywhere;margin:8px 0 0}.feedback:empty{margin:0}
-    .flash{animation:flash .8s ease-out}@keyframes flash{0%{color:var(--accent)}100%{color:var(--fg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+    .flash{animation:flash .6s ease-out}@keyframes flash{0%{color:var(--accent)}100%{color:var(--fg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
   <section class="shell" aria-label="LiveScore cricket widget">
     <header>
@@ -61,8 +66,8 @@
       <button class="icon" id="switch" title="Choose match" aria-label="Choose match" aria-expanded="false" aria-controls="picker">${icons.arrows}</button>
       <button class="icon" id="menu" title="Widget controls" aria-label="Widget controls" aria-expanded="false" aria-controls="controls">${icons.more}</button>
     </header>
-    <button class="compact-main" id="compact" aria-label="Expand cricket score" aria-describedby="miniTitle miniScore miniContext" aria-expanded="false" aria-controls="detail">
-      <div class="copy"><div class="match" id="miniTitle">Live cricket</div><div id="miniScore" class="score">—</div><div id="miniContext" class="context">Waiting for match data</div></div>
+    <button class="compact-main" id="compact" aria-label="Expand cricket score" aria-describedby="miniTitle miniScore miniPrevious miniContext" aria-expanded="false" aria-controls="detail">
+      <div class="copy"><div class="match" id="miniTitle">Live cricket</div><div id="miniScore" class="score">-</div><div id="miniPrevious" class="previous" hidden></div><div id="miniContext" class="context">Waiting for match data</div></div>
       <span class="icon">${icons.chevron}</span>
     </button>
     <div class="detail" id="detail" hidden>
@@ -132,18 +137,28 @@
     host.style.display=suppressed?'none':'block';host.setAttribute('aria-hidden',String(!!suppressed));
     shell.classList.toggle('light',prefs.theme==='light'||(prefs.theme==='auto'&&colorQuery.matches));
     $('themeValue').textContent=prefs.theme[0].toUpperCase()+prefs.theme.slice(1);
-    $('phase').className='phase '+(stale?'stale':s?.phase==='live'?'live':'');
-    $('phaseText').textContent=(sampleMode||m?.demo||state.matches?.some(match=>match.demo)?'Sample · ':'')+(setupRequired?'Setup required':state.paused?'Paused':stale?'Stale':m?phaseName(s?.phase||m.phase):connected?'Idle':'Connecting');
+    shell.dataset.state=state.paused?'paused':stale?'stale':s?.phase||m?.phase||'idle';
+    $('phase').className='phase '+(stale?'stale':!state.paused&&s?.phase==='live'?'live':'');
+    $('phaseText').textContent=(sampleMode||m?.demo||state.matches?.some(match=>match.demo)?'Sample � ':'')+(setupRequired?'Setup required':state.paused?'Paused':stale?'Stale':m?phaseName(s?.phase||m.phase):connected?'Idle':'Connecting');
     const age=s?.fetchedAt?Math.max(0,Math.floor((Date.now()-s.fetchedAt)/1000)):null;
     $('age').textContent=age===null?'':age<60?age+'s ago':Math.floor(age/60)+'m ago';
     const parts=scoreParts(s?.scoreString); const hasNumeric=parts.some(p=>/\d+[-/]/.test(p)||/^[A-Z]{2,}\s+\d+/.test(p));
-    const primary=hasNumeric?parts.at(-1):parts.length&&s?.phase==='upcoming'?'Starts soon':'—';
+    const phase=s?.phase||m?.phase;
+    const listedStatus=String(m?.status||'');
+    const beforePlay=/\b(?:toss|opt(?:ed)? to (?:bat|bowl)|elect(?:ed)? to (?:bat|bowl))\b/i.test(s?.status||listedStatus);
+    const primary=hasNumeric?parts.at(-1):setupRequired?'Set up score source':state.paused?'Tracking paused':stale?'Score unavailable':!m?'No active match':beforePlay?'Before play':phase==='upcoming'?'Starts soon':phase==='break'?'Play interrupted':phase==='final'?'Match complete':phase==='abandoned'?'Match abandoned':'Waiting for score';
     const name=m?.title||'No active match';
     $('miniTitle').textContent=name;$('title').textContent=name;
     $('miniScore').textContent=primary;
-    if(previousScore&&previousScore!==primary&&s?.phase==='live'&&!stale){$('miniScore').classList.remove('flash');requestAnimationFrame(()=>$('miniScore').classList.add('flash'));}
+    $('miniScore').classList.toggle('no-score',!hasNumeric);
+    // A second innings gives useful chase context without pretending to know a
+    // target or declaring which team is batting in uncertain/Test score layouts.
+    const teamCode=part=>part?.match(/^([A-Z]{2,})\s+\d+(?:[-/]\d+)?(?:\s+\(\d+(?:\.\d+)?\))?$/)?.[1];
+    const showPrevious=parts.length===2&&!!teamCode(parts[0])&&!!teamCode(parts[1])&&teamCode(parts[0])!==teamCode(parts[1]);
+    $('miniPrevious').hidden=!showPrevious;$('miniPrevious').textContent=showPrevious?parts[0]:'';
+    if(previousScore&&previousScore!==primary&&hasNumeric&&s?.phase==='live'&&!stale&&!state.paused){$('miniScore').classList.remove('flash');requestAnimationFrame(()=>$('miniScore').classList.add('flash'));}
     previousScore=primary;
-    const status=setupRequired?'Live provider setup required':state.paused?'Tracking paused':stale?(s?.status? s.status+' · last known':'Source unavailable'):s?.status||(!m?'No live match right now':'Fetching score…');
+    const status=setupRequired?'Live provider setup required':state.paused?'Tracking paused':stale?(s?.status? s.status+' � last known':'Source unavailable'):s?.status||(!m?'No live match right now':listedStatus?'Match listing � '+listedStatus:'Fetching score.');
     $('miniContext').textContent=status;$('status').textContent=status;
     $('innings').replaceChildren();
     if(hasNumeric) for(const part of parts){
@@ -153,7 +168,7 @@
     }
     $('playerBlock').hidden=!s?.batters&&!s?.bowler;
     $('batters').textContent=s?.batters||'Not available';$('bowler').textContent=s?.bowler||'Not available';
-    $('follow').textContent=state.pinned?'Following · Return to Auto':'Follow this match';$('follow').disabled=!m;
+    $('follow').textContent=state.pinned?'Following � Return to Auto':'Follow this match';$('follow').disabled=!m;
     $('autoState').textContent=state.pinned?'Pinned':'On';
     try{const u=new URL(m?.url);$('source').hidden=m?.demo||u.protocol!=='https:'||u.hostname!=='www.cricbuzz.com';$('source').href=u.href;}catch{$('source').hidden=true;$('source').removeAttribute('href');}
     if(!$('picker').hidden)renderMatches();requestAnimationFrame(clamp);
@@ -192,11 +207,11 @@
         });
         btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));
         if(btn.firstChild.nodeValue!==m.title)btn.firstChild.nodeValue=m.title;
-        const detail=phaseName(m.phase)+(m.status&&m.status!==m.title?' · '+m.status:'');
+        const detail=phaseName(m.phase)+(m.status&&m.status!==m.title?' � '+m.status:'');
         if(btn.lastChild.textContent!==detail)btn.lastChild.textContent=detail;
       }
     }
-    if(!count){const empty=row('empty','div',node=>{node.className='notice';});const error=state.listError||state.error;empty.textContent=pickerLoading?'Loading matches…':error==='Live provider setup required'?'Live provider setup required':error?'Match source unavailable':q?'No matching teams':'No matches found';}
+    if(!count){const empty=row('empty','div',node=>{node.className='notice';});const error=state.listError||state.error;empty.textContent=pickerLoading?'Loading matches.':error==='Live provider setup required'?'Live provider setup required':error?'Match source unavailable':q?'No matching teams':'No matches found';}
     const focused=shadow.activeElement,scrollTop=list.scrollTop,keep=new Set(next);
     for(const child of Array.from(list.children))if(!keep.has(child))child.remove();
     next.forEach((node,i)=>{if(list.children[i]!==node)list.insertBefore(node,list.children[i]||null);});

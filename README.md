@@ -4,7 +4,7 @@ A lightweight Chrome extension for following cricket while working or browsing, 
 
 ## Features
 
-- Compact, draggable score with an expanded match view, context and player details.
+- Compact, draggable score with an expanded match view, context and player details. The compact layout includes a subdued previous-innings score only for two distinct, unambiguous team innings.
 - Automatic live-match selection or explicitly followed match; favorite teams and competitions.
 - Searchable match browser, grouped by live, upcoming and result.
 - Light, dark and system appearance; site exclusions, snooze, pause and auto-hide.
@@ -37,6 +37,10 @@ For authorized local testing, enable Developer mode in `chrome://extensions`, th
 - `tests/`: parser, scheduler and widget regression coverage.
 
 The extension uses local storage for match state, preferences and position. It does not send browsing content or history to a backend. It injects a widget on ordinary HTTP(S) pages; domain exclusions remain on the device. Source requests are limited to the configured score provider and use no cookies. The active-tab permission is used for local site-specific controls.
+
+## Product polish (v1.1.4)
+
+Readable toss, upcoming, unavailable and completed states replace empty score placeholders. Updated type hierarchy, focus outlines and larger controls improve legibility without adding speculative match events. CI validates both builds without uploading redundant artifacts on every push.
 
 ## Status
 

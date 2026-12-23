@@ -1,1 +1,27 @@
-*{box-sizing:border-box}body{margin:0;width:320px;font:13px/1.4 system-ui,"Segoe UI",sans-serif;background:#151a1e;color:#f1f4f5}header{display:flex;gap:10px;align-items:center;border-bottom:1px solid #343d42;padding:14px 17px}.mark{width:29px;height:29px;background:#90d4b1;color:#17251f;border-radius:7px;font-size:20px;display:grid;place-items:center;font-weight:800}h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.03em}p{margin:0;color:#9ba7ad;font-size:11px}main{padding:0 16px 13px}.section{padding:13px 0;border-bottom:1px solid #343d42}h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#9ba7ad;margin:0 0 8px}button,input,select{font:inherit}button{width:100%;cursor:pointer;border-radius:6px;padding:8px 9px;margin:4px 0;border:1px solid #343d42;color:#f1f4f5;background:#1b2227;font-weight:600}.primary{background:#90d4b1;color:#17251f;border-color:#90d4b1}button:hover{filter:brightness(1.1)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #90d4b1;outline-offset:2px}.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}input[type=checkbox]{accent-color:#90d4b1;width:16px;height:16px}input:not([type=checkbox]),select{border:1px solid #343d42;border-radius:6px;padding:7px;color:#f1f4f5;background:#1b2227}input:not([type=checkbox]){width:100%;margin:4px 0 8px}label{display:block}.hint{margin-top:6px}#feedback{min-height:15px;padding-top:7px;color:#90d4b1}button:disabled,input:disabled{opacity:.45;cursor:default}@media(prefers-color-scheme:light){body{background:#fbfbf9;color:#1e272a}p,h2{color:#606d70}header,.section{border-color:#d8dfdc}.secondary,input:not([type=checkbox]),select{background:#efefeb;color:#1e272a;border-color:#d8dfdc}.primary{background:#176847;color:#fff;border-color:#176847}#feedback{color:#176847}}
+*{box-sizing:border-box}
+body{--bg:#151b20;--surface:#202a30;--fg:#f4f6f6;--muted:#a6b1b7;--line:#35434a;--accent:#a5e1bd;--on-accent:#14271d;margin:0;width:330px;font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);color-scheme:dark}
+header{display:flex;gap:11px;align-items:center;border-bottom:1px solid var(--line);padding:15px 17px}
+header>div:last-child{min-width:0}
+.mark{width:32px;height:32px;flex:none;background:var(--accent);color:var(--on-accent);border-radius:8px;font-size:20px;display:grid;place-items:center;font-weight:800}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.025em}
+p{margin:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+main{padding:0 17px 10px}
+.section{padding:14px 0;border-bottom:1px solid var(--line)}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.055em;color:var(--muted);margin:0 0 9px;font-weight:700}
+button,input,select{font:inherit}
+button{width:100%;cursor:pointer;border-radius:6px;padding:9px 10px;margin:4px 0;border:1px solid var(--line);color:var(--fg);background:var(--surface);font-weight:600;min-height:36px;text-align:center}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;min-height:34px}
+.setting label{flex:1;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none;cursor:pointer;margin:0 2px}
+input:not([type=checkbox]),select{border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--fg);background:var(--surface)}
+input:not([type=checkbox]){width:100%;margin:4px 0 8px}
+input::placeholder{color:var(--muted);opacity:.8}
+label{display:block}
+.hint{margin-top:7px;line-height:1.5}
+#feedback{min-height:15px;padding-top:8px;color:var(--accent)}
+button:disabled,input:disabled{opacity:.48;cursor:default}
+@media(prefers-color-scheme:light){body{--bg:#fff;--surface:#f1f4f1;--fg:#182523;--muted:#52625e;--line:#dbe3de;--accent:#1c6945;--on-accent:#fff;color-scheme:light}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
