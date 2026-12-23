@@ -1,4 +1,4 @@
-# LiveScore — Cricket at a glance
+# LiveScore - Cricket at a glance
 
 A lightweight Chrome extension for following cricket while working or browsing, without repeatedly opening a score website. No account, backend or AI required.
 
@@ -40,6 +40,6 @@ The extension uses local storage for match state, preferences and position. It d
 
 ## Status
 
-Development checkpoint, not a Chrome Web Store release. Both unpacked variants have been tested in Chrome. A short live trial on 2026-12-23 confirmed a matching score snapshot, subsequent ball updates, selection of upcoming and completed matches, real player names, drag/reset, appearance changes and Escape navigation. Browser QA found a rapid-switch delay and a scrollbar-related narrow-screen clipping issue; regression coverage now verifies cached score restoration, legacy navigation entry cleanup and scrollbar-aware layout sizing. Rechecking those fixes in Chrome, extended multi-match accuracy, actual outage recovery and distribution rights remain release gates. See [ROADMAP.md](ROADMAP.md).
+Development checkpoint, not a Chrome Web Store release. Both unpacked variants have been tested in Chrome. A short live trial on 2026-12-23 confirmed a matching score snapshot, subsequent ball updates, selection of upcoming and completed matches, real player names, drag/reset, appearance changes and Escape navigation. Browser QA found a rapid-switch delay and a scrollbar-related narrow-screen clipping issue; regression coverage now verifies cached score restoration, legacy navigation entry cleanup and scrollbar-aware layout sizing. The v1.1.3 Chrome retest confirmed named match discovery, cached completed scores with original timestamps, synchronized match selection and automatic mode on two domains, and compact/expanded layouts inside a 320 x 440 CSS-pixel viewport (305 px usable width). Mocked tests cover a 20-tab request deduplication scenario, match completion/advance, and simultaneous score/discovery outage with backoff and recovery. The extended live pilot is deferred by request; actual provider outage behavior and distribution rights remain unverified. See [ROADMAP.md](ROADMAP.md).
 
 

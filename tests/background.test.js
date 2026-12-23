@@ -162,3 +162,32 @@ test('keyboard toggle resumes a snoozed or hidden widget without changing auto-h
  await t.listeners.command('toggle-widget');
  assert.equal(t.getUI().hidden,true);assert.equal(t.getUI().autoHide,true);
 });
+
+test('score and discovery outages retain verified data, back off, then recover without changing match',async()=>{
+ const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+ try{
+  let online=true;
+  const t=await tracker({discoveredAt:0},{
+   list:()=>online?{success:true,matches:all}:{success:false,error:'Network unavailable'},
+   detail:()=>online?score('live','First batting','ONE 20/1'):{success:false,error:'Network unavailable'}
+  });
+  await t.send({type:'GET_STATE'});await settle(()=>t.schedules===1);
+  const verified=t.stored.score;
+  online=false;now+=120000;t.fire();await settle(()=>t.schedules===2);
+  assert.equal(t.stored.error,'Network unavailable');
+  assert.equal(t.stored.listError,'Network unavailable');
+  assert.deepEqual(t.stored.score,verified,'retain last verified score and timestamp');
+  assert.equal(t.stored.activeMatch.id,'1');assert.equal(t.alarms.get('tracker-tick').delayInMinutes,2);
+  now+=120000;t.fire();await settle(()=>t.schedules===3);
+  assert.deepEqual(t.stored.score,verified);
+  assert.equal(t.alarms.get('tracker-tick').delayInMinutes,4);
+  assert.equal(t.stored.nextDiscoveryAt,now+240000);
+  online=true;now+=240000;t.fire();await settle(()=>t.schedules===4);
+  assert.equal(t.stored.error,null);assert.equal(t.stored.listError,null);
+  assert.equal(t.stored.failures,0);assert.equal(t.stored.listFailures,0);
+  assert.equal(t.stored.score.matchId,'1');assert.equal(t.stored.score.fetchedAt,now);
+  assert.equal(t.alarms.get('tracker-tick').delayInMinutes,.5);
+  assert.equal(t.alarms.size,1);
+  await flush();
+ }finally{Date.now=originalNow;}
+});
