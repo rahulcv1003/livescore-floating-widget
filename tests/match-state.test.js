@@ -20,6 +20,25 @@ test('synthetic match list deduplicates and ranks confirmed live before previews
  assert.equal(matches.find(m=>m.id==='3').phase,'abandoned');
  assert.equal(matches.find(m=>m.id==='4').phase,'final');
 });
+test('match navigation links cannot replace named cards; toss, complete and innings break use card evidence',()=>{
+ const card=(id,title,status,cls)=>`<a href="/live-cricket-scores/${id}/sample" title="${title}"><span class="${cls}">${status}</span></a>`;
+ const html=link(11,'one','Lions vs Bears - Toss')+card(11,'Lions vs Bears','Bears opt to bowl','text-cbPreview')+link(11,'one','Live Score')+
+  link(12,'two','Stars vs Kings - Complete')+card(12,'Stars vs Kings','Kings won by 2 wickets','text-cbComplete')+link(12,'two','Live Score')+
+  link(13,'three','Titans vs Warriors - Ings Break')+card(13,'Titans vs Warriors','Innings Break','text-cbLive')+link(14,'generic','Live Score');
+ const matches=parseLiveMatches(html);assert.equal(matches.length,3);
+ assert.deepEqual(matches.map(({title,phase,status})=>({title,phase,status})),[
+  {title:'Lions vs Bears',phase:'live',status:'Bears opt to bowl'},
+  {title:'Stars vs Kings',phase:'final',status:'Kings won by 2 wickets'},
+  {title:'Titans vs Warriors',phase:'break',status:'Innings Break'}]);
+});
+test('player grid ignores hidden profile menu links and preserves strike marker',()=>{
+ const row=(name,values,legacy=false)=>`<div class="scorecard-bat-grid"><div>${legacy?`<a href="/profiles/9/example">${name}</a>`:`<span class="hover:underline">${name}</span><div role="menu"><a href="/profiles/9/example" role="menuitem">View profile</a><a role="menuitem">View match performance</a></div>`}</div>${values.map(v=>`<div>${v}</div>`).join('')}</div>`;
+ const html=`<h1>Stars vs Bears</h1><div id="miniscore-branding-container"><div class="text-cbLive">Stars need 18 runs</div>${scoreRow('STA','130-2(16.2)')}<div>Batter${row('Alex Player *',['42','30','2','1','140'])}${row('Sam Player',['11','8','1','0','137'],true)}</div><div>Bowler${row('Taylor Bowler *',['2.2','0','12','1','5.14'])}</div></div>`;
+ const result=parseMatchScore(html);
+ assert.equal(result.batters,'Alex Player * 42(30) & Sam Player 11(8)');
+ assert.equal(result.bowler,'Taylor Bowler * 1/12 (2.2)');
+ assert.doesNotMatch(result.batters,/View profile/);
+});
 test('detail layouts classify live, upcoming, final, tie and unknown',()=>{
  const score=parseMatchScore(live);assert.equal(score.phase,'live');assert.match(score.scoreString,/133-2/);
  assert.equal(score.innings.at(-1).runs,133);

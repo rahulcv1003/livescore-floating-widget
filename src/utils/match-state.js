@@ -3,10 +3,10 @@ export function phaseOf(text='', {live=false, completed=false, preview=false}={}
   const s=text.toLowerCase();
   if (/abandon|no result|cancelled|canceled|washed out/.test(s)) return PHASES.ABANDONED;
   // Toss wins and unfinished tiebreaks are not match results.
-  if (/\b(?:won|wins|win)\s+(?:the\s+)?toss\b|\btoss\s+(?:won|winner)\b/.test(s)) return PHASES.LIVE;
+  if (/\b(?:won|wins|win)\s+(?:the\s+)?toss\b|\btoss\s+(?:won|winner)\b|^\s*toss\s*$|\b(?:opt(?:s|ed)?|chose|choose)\s+to\s+(?:bat|bowl|field)\b/.test(s)) return PHASES.LIVE;
   if (/\bsuper[- ]over\b/.test(s) && /\b(?:in progress|underway|to follow|to begin|starts?|pending|live|need)\b/.test(s)) return PHASES.LIVE;
-  if (completed || /\b(won|drawn|tied|result)\b/.test(s)) return PHASES.FINAL;
-  if (/rain|delay|stumps|lunch|tea break|innings break|bad light|interruption/.test(s)) return PHASES.BREAK;
+  if (completed || /\b(won|drawn|tied|result)\b|^\s*(?:match\s+)?complete(?:d)?\s*$/.test(s)) return PHASES.FINAL;
+  if (/rain|delay|stumps|lunch|tea break|(?:innings|ings) break|bad light|interruption/.test(s)) return PHASES.BREAK;
   if (preview || /preview|match starts|starting|yet to begin|scheduled|upcoming/.test(s)) return PHASES.UPCOMING;
   if (live || /\blive\b|need\s+\d+|\btrail(s|ing)?\b|\blead(s|ing)?\b|opt to|chose to/.test(s)) return PHASES.LIVE;
   return PHASES.UNKNOWN;

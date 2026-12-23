@@ -14,18 +14,22 @@ import { canonicalMatch, phaseOf, isFinished, parseInnings } from './match-state
 
 export function parseLiveMatches(htmlString) {
     const doc = new DOMParser().parseFromString(htmlString, 'text/html');
-    const matches = new Map();
+    const matches = new Map(), quality = new Map();
     for (const link of doc.querySelectorAll('a[href^="/live-cricket-scores/"]')) {
         const identity=canonicalMatch(link.getAttribute('href'));
         if(!identity) continue;
         const title=(link.getAttribute('title')||link.textContent||'').trim();
-        if(!title) continue;
-        const cardStatus=link.querySelector('.text-cbTxtLive,.text-cbLive,.text-cbPreview,.text-cbTextLink');
-        const status=cardStatus?.textContent.trim() || title.split(' - ').at(-1);
-        const phase=phaseOf(status,{live:!!link.querySelector('.cbPlusLiveTag,.text-cbTxtLive,.text-cbLive'),preview:!!link.querySelector('.text-cbPreview')});
-        const previous=matches.get(identity.id);
-        const priority={unknown:0,upcoming:1,live:2,break:3,final:4,abandoned:4};
-        if(!previous || priority[phase]>priority[previous.phase]) matches.set(identity.id,{...identity,title:title.split(' - ')[0].trim(),status,phase});
+        if(!title || /^(?:live(?: cricket)? scores?|scorecard|full commentary|news)\s*\|?$/i.test(title)) continue;
+        const cardStatus=link.querySelector('.text-cbTxtLive,.text-cbLive,.text-cbPreview,.text-cbComplete,.text-cbTextLink');
+        const parts=title.split(' - ');
+        const status=cardStatus?.textContent.trim() || (parts.length>1?parts.at(-1).trim():'');
+        const phase=phaseOf(status,{live:!!link.querySelector('.cbPlusLiveTag,.text-cbTxtLive,.text-cbLive'),preview:!!link.querySelector('.text-cbPreview'),completed:!!link.querySelector('.text-cbComplete')});
+        // Detailed card status is stronger evidence than a navigation chip.
+        const rank=(phase==='unknown'?0:10)+(cardStatus?2:0)+(status?1:0);
+        if(!matches.has(identity.id)||rank>quality.get(identity.id)){
+            quality.set(identity.id,rank);
+            matches.set(identity.id,{...identity,title:parts[0].trim(),status,phase});
+        }
     }
     return [...matches.values()];
 }
@@ -48,7 +52,7 @@ export function parseMatchScore(htmlString) {
 
     // Status
     const liveStatus = doc.querySelector('.text-cbTxtLive, .text-cbLive');
-    const completeStatus = doc.querySelector('.text-cbTextLink');
+    const completeStatus = doc.querySelector('#sticky-mcomplete .text-cbComplete,#sticky-mcomplete .text-cbTextLink');
     if (doc.querySelector('#sticky-mcomplete') && completeStatus) {
         s.status = completeStatus.textContent.trim();
         s.isEnded = true;
@@ -56,9 +60,6 @@ export function parseMatchScore(htmlString) {
         s.status = liveStatus.textContent.trim();
     } else if (doc.querySelector('.text-cbPreview')) {
         s.status = doc.querySelector('.text-cbPreview').textContent.trim();
-    } else if (completeStatus) {
-        const prev = doc.querySelector('.text-cbTextLink');
-        if (prev) s.status = prev.textContent.trim();
     }
 
     // Check layout
@@ -110,7 +111,7 @@ export function parseMatchScore(htmlString) {
         
         // Extract Batsmen and Bowlers from grid
         let b1 = null, b2 = null, bowl = null;
-        const grids = doc.querySelectorAll('.scorecard-bat-grid');
+        const grids = doc.querySelectorAll('#miniscore-branding-container .scorecard-bat-grid');
         if (grids.length > 0) {
             grids.forEach(grid => {
                 const links = grid.querySelectorAll('a[href*="/profiles/"]');
@@ -119,12 +120,18 @@ export function parseMatchScore(htmlString) {
                     const isBatterGrid = parentText.startsWith('Batter');
                     const isBowlerGrid = parentText.startsWith('Bowler');
                     
+                    // Name cells now contain a hidden menu with generic profile
+                    // and performance links. Read the rendered name, not menu text.
+                    const nameCell=grid.firstElementChild?.cloneNode(true);
+                    nameCell?.querySelectorAll('[role="menu"],[role="menuitem"]').forEach(node=>node.remove());
+                    const name=nameCell?.textContent.replace(/\s+/g,' ').trim();
+                    if(!name||/^(?:view profile|view match performance)$/i.test(name))return;
                     if (isBatterGrid) {
                          const cols = Array.from(grid.children);
                          if (cols.length >= 6 && links[0]) {
-                             let name = links[0].textContent.trim();
                              let runs = cols[1].textContent.trim();
                              let balls = cols[2].textContent.trim();
+                             if(!/^\d+$/.test(runs)||!/^\d+$/.test(balls))return;
                              let str = `${name} ${runs}(${balls})`;
                              if (!b1) b1 = str;
                              else if (!b2) b2 = str;
@@ -133,10 +140,10 @@ export function parseMatchScore(htmlString) {
                          const cols = Array.from(grid.children);
                          if (cols.length >= 6 && links[0]) {
                              if (!bowl) {
-                                 let name = links[0].textContent.trim();
                                  let wkts = cols[4].textContent.trim();
                                  let runs = cols[3].textContent.trim();
                                  let overs = cols[1].textContent.trim();
+                                 if(!/^\d+$/.test(wkts)||!/^\d+$/.test(runs)||!/^\d+(?:\.[0-5])?$/.test(overs))return;
                                  bowl = `${name} ${wkts}/${runs} (${overs})`;
                              }
                          }

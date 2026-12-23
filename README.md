@@ -40,6 +40,6 @@ The extension uses local storage for match state, preferences and position. It d
 
 ## Status
 
-Development checkpoint, not a Chrome Web Store release. The offline preview was manually loaded and tested in Chrome; the latest keyboard/responsive and scheduler changes have automated regression tests. Real score accuracy, network behavior, narrow-screen browser layout and distribution rights remain release gates. See [ROADMAP.md](ROADMAP.md).
+Development checkpoint, not a Chrome Web Store release. Both unpacked variants have been tested in Chrome. A short live trial on 2026-12-23 confirmed a matching score snapshot, a subsequent ball update, selection of a completed match and return to automatic tracking. Provider-layout regressions (generic navigation labels and player-name menus) are covered by synthetic fixtures. Extended multi-match accuracy, actual outage recovery, narrow-screen browser layout and distribution rights remain release gates. See [ROADMAP.md](ROADMAP.md).
 
 
