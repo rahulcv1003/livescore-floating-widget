@@ -1,4 +1,4 @@
-# LiveScore — Cricket at a glance
+# LiveScore - Cricket at a glance
 
 A lightweight Chrome extension for following cricket while working or browsing, without repeatedly opening a score website. No account, backend or AI required.
 
@@ -39,6 +39,8 @@ For authorized local testing, enable Developer mode in `chrome://extensions`, th
 The extension uses local storage for match state, preferences and position. It does not send browsing content or history to a backend. It injects a widget on ordinary HTTP(S) pages; domain exclusions remain on the device. Source requests are limited to the configured score provider and use no cookies. The active-tab permission is used for local site-specific controls.
 
 ## Interactive showcase
+
+[Open the LiveScore showcase](https://rahulcv1003.github.io/livescore-floating-widget/)
 
 The standalone static project page lives in `docs/`. It offers a fictional match demo and an illustrated walkthrough with no live-provider requests. Run `node scripts/test-showcase.mjs` to verify the demo interactions separately from the 25 extension tests.
 
