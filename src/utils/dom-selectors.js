@@ -10,7 +10,7 @@ export const SELECTORS = {
     BOWLER: '.cb-min-bowl-rw .cb-font-12'
 };
 
-import { canonicalMatch, phaseOf, isFinished } from './match-state.js';
+import { canonicalMatch, phaseOf, isFinished, parseInnings } from './match-state.js';
 
 export function parseLiveMatches(htmlString) {
     const doc = new DOMParser().parseFromString(htmlString, 'text/html');
@@ -157,7 +157,9 @@ export function parseMatchScore(htmlString) {
     
     s.phase = phaseOf(s.status, {live:!!liveStatus,completed:!!mcomplete,preview:!!doc.querySelector('.text-cbPreview')});
     s.isEnded = isFinished(s);
+    s.innings = ['live','break','final'].includes(s.phase) ? parseInnings(s.scoreString) : [];
     return s;
 }
+
 
 

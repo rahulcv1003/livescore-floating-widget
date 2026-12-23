@@ -1,9 +1,0 @@
-{
-  "match": "Lahore Qalandars vs Hyderabad Kingsmen, 1st Match - Preview ",
-  "score": {
-    "title": "",
-    "status": "",
-    "scoreString": "",
-    "isEnded": false
-  }
-}

@@ -1,18 +1,42 @@
-# LiveScore Floating Widget
+# LiveScore - Cricket at a glance
 
-A Chrome extension for following live cricket while browsing. It shows a small, draggable score on the current page. Expand it for more match detail or switch to another live match.
+A lightweight Chrome extension for following cricket while working or browsing, without repeatedly opening a score website. No account, backend or AI required.
 
-## Install from source
+## Features
 
-1. On this repository, choose **Code → Download ZIP** and extract it.
-2. Open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
-3. Select the extracted folder containing `manifest.json`, then refresh a standard web page.
-4. Drag the widget to reposition it. Expand it to see match details or choose another match.
+- Compact, draggable score with an expanded match view, context and player details.
+- Automatic live-match selection or explicitly followed match; favorite teams and competitions.
+- Searchable match browser, grouped by live, upcoming and result.
+- Light, dark and system appearance; site exclusions, snooze, pause and auto-hide.
+- Toolbar visibility controls and Alt+Shift+C shortcut.
+- Persistent state, source error and freshness labels, and a single adaptive polling scheduler.
 
-## How it works
+## Development and offline validation
 
-- The Manifest V3 service worker ranks available matches and polls for updates.
-- An offscreen document fetches and parses Cricbuzz pages.
-- A content script renders the widget and remembers local settings.
+Requires Chrome 120+ and Node.js 24.
 
-The extension uses Cricbuzz as its data source. Live scores require an active match and a reachable source. Changes to the source page can affect score updates. The manifest allows the widget to appear across ordinary web pages.
+```sh
+npm ci
+npm test
+npm run build
+```
+
+The allowlisted runtime build is created under `dist/extension` (no development dependencies, captured HTML or debugging output). Tests use synthetic DOM fixtures, mocked browser APIs and simulated polling. No live source is contacted by the tests.
+
+For local testing, enable Developer mode in `chrome://extensions`, then Load unpacked and select `dist/extension`. Test with a permitted score source; do not distribute as a live-data product until its provider terms and rate limits are confirmed. The current source adapter depends on Cricbuzz HTML and may stop working if its layout changes.
+
+## Architecture
+
+- `background.js`: persistent match state, match selection, one scheduled alarm and generation-safe polling.
+- `offscreen.js` / `src/providers/`: isolated fetch and provider adapter.
+- `src/utils/`: match parsing, phase/identity and preference ranking.
+- `content.js`: isolated Shadow DOM widget and visibility/position preferences.
+- `popup.*`: browser toolbar controls.
+- `tests/`: parser, scheduler and widget regression coverage.
+
+The extension uses local storage for match state, preferences and position. It does not send browsing content or history to a backend. It injects a widget on ordinary HTTP(S) pages; domain exclusions remain on the device. Source requests are limited to the configured score provider and use no cookies. The active-tab permission is used for local site-specific controls.
+
+## Status
+
+Development checkpoint, not a Chrome Web Store release. Browser-level visual and live-provider validation remain pending. Data usage rights and rate limits must be established before distribution. See [ROADMAP.md](ROADMAP.md).
+

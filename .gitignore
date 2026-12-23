@@ -1,0 +1,20 @@
+# Dependency and output folders
+node_modules/
+dist/
+coverage/
+# Local captured provider pages and legacy debugging data
+/live_scores.html
+/recent_scores.html
+/preview.html
+/target_*.html
+/test_*.html
+/out.txt
+/test_output.txt
+/target_match_url.txt
+/fetch_*.js
+/test.js
+/test_*.js
+src/utils/dom-selectors-cjs.js
+.env
+*.log
+

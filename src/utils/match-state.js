@@ -28,3 +28,11 @@ export function normalizeScore(raw, match, now=Date.now()) {
   return {...raw,matchId:match.id,fetchedAt:now};
 }
 
+export function parseInnings(text='') {
+  return String(text).split(',').map(t=>t.trim()).filter(Boolean).map(raw=>{
+    const m=raw.match(/^([A-Z][A-Z\d -]*?)\s*(\d+)(?:[/-](\d+))?\s*(?:\((\d+(?:\.[0-5])?)\))?$/);
+    if(!m)return {raw,team:null,runs:null,wickets:null,overs:null};
+    return {raw,team:m[1].trim(),runs:Number(m[2]),wickets:m[3]===undefined?null:Number(m[3]),overs:m[4]||null};
+  });
+}
+
