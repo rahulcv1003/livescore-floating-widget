@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LiveScore controls</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><div class="mark" aria-hidden="true">L</div><div><h1>LiveScore</h1><p id="summary">Cricket at a glance</p></div></header>
+<main>
+  <section class="section"><h2>Visibility</h2>
+    <button id="show" class="primary">Show widget</button>
+    <div class="setting"><label for="hidden">Hide everywhere</label><input id="hidden" type="checkbox"></div>
+    <div class="setting"><label for="autoHide">Hide when no match is live</label><input id="autoHide" type="checkbox"></div>
+    <div class="setting"><label for="blocked">Hide on this website</label><input id="blocked" type="checkbox"></div>
+    <div class="setting"><label for="paused">Pause score tracking</label><input id="paused" type="checkbox"></div>
+    <div class="setting"><label for="theme">Appearance</label><select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <button id="snooze" class="secondary">Snooze 30 minutes</button>
+  </section>
+  <section class="section"><h2>Match selection</h2>
+    <button id="auto" class="secondary">Return to Auto</button>
+    <label for="teams">Favorite teams</label><input id="teams" placeholder="India, Australia" autocomplete="off">
+    <label for="competitions">Favorite competitions</label><input id="competitions" placeholder="IPL, World Cup" autocomplete="off">
+    <button id="save" class="primary">Save preferences</button>
+    <p class="hint">Separate teams and competitions with commas. Your current match stays selected until it ends or you choose another.</p>
+  </section>
+  <p id="feedback" role="status"></p>
+</main><script src="popup.js"></script></body></html>
+

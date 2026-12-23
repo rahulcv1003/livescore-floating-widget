@@ -93,7 +93,7 @@ chrome.runtime.onMessage.addListener((req,sender,respond)=>{
     if(req.type==='SET_PREFERENCES'){
       const clean=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').map(x=>x.slice(0,80)).slice(0,30):[];
       state.preferences={teams:clean(req.preferences?.teams),competitions:clean(req.preferences?.competitions)};
-      if(!state.pinned) select(chooseMatch(state.matches,null,state.preferences),false);
+      if(!state.pinned) select(chooseMatch(state.matches,state.activeMatch,state.preferences),false);
     }
     if(req.type==='SET_PAUSED'){generation++;state.paused=!!req.paused;}
     await publish();respond({success:true,...snapshot()});void tick(true);
@@ -101,4 +101,13 @@ chrome.runtime.onMessage.addListener((req,sender,respond)=>{
   return true;
 });
 
+
+chrome.commands?.onCommand.addListener(async command=>{
+  if(command!=='toggle-widget')return;
+  const {uiPrefs={}}=await chrome.storage.local.get('uiPrefs');
+  const next=uiPrefs.hidden||uiPrefs.snoozeUntil>Date.now()
+    ? {...uiPrefs,hidden:false,snoozeUntil:0,autoHide:false}
+    : {...uiPrefs,hidden:true};
+  await chrome.storage.local.set({uiPrefs:next});
+});
 

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LiveScore Floating Widget",
-  "version": "1.0",
-  "description": "Monitors the best live cricket match and displays the score in a floating, draggable widget.",
+  "version": "1.1.0",
+  "description": "Follow live cricket without leaving your browsing task.",
   "icons": {
     "16": "icons/icon.png",
     "48": "icons/icon.png",
@@ -11,10 +11,11 @@
   "permissions": [
     "storage",
     "offscreen",
-    "alarms"
+    "alarms",
+    "activeTab"
   ],
   "host_permissions": [
-    "*://*.cricbuzz.com/*"
+    "https://www.cricbuzz.com/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -22,13 +23,29 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "css": [],
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_title": "LiveScore Settings or Status"
+    "default_title": "LiveScore Settings or Status",
+    "default_popup": "popup.html"
+  },
+  "minimum_chrome_version": "120",
+  "commands": {
+    "toggle-widget": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Toggle the cricket widget"
+    }
   }
 }
+
