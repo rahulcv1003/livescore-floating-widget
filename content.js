@@ -142,16 +142,39 @@
     if(!$('picker').hidden)renderMatches();requestAnimationFrame(clamp);
   }
   function renderMatches(){
-    const q=$('search').value.trim().toLowerCase();$('matchList').replaceChildren();
+    const q=$('search').value.trim().toLowerCase(),list=$('matchList');
+    // Keep interactive rows alive across score refreshes, including status changes.
+    const existing=new Map(Array.from(list.children,node=>[node.dataset.key,node]));
+    const next=[];
+    const row=(key,tag,create)=>{
+      let node=existing.get(key);
+      if(!node){node=document.createElement(tag);node.dataset.key=key;create(node);}
+      next.push(node);return node;
+    };
     const groups=[['Live & interrupted',['live','break']],['Upcoming',['upcoming']],['Results',['final','abandoned']],['Unverified',['unknown']]];
     let count=0;
     for(const [label,phases] of groups){
       const entries=(state.matches||[]).filter(m=>phases.includes(m.phase)&&m.title.toLowerCase().includes(q));
       if(!entries.length)continue;
-      const heading=document.createElement('div');heading.className='label';heading.textContent=label;$('matchList').append(heading);
-      for(const m of entries){count++;const btn=document.createElement('button');btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));btn.textContent=m.title;const small=document.createElement('small');small.textContent=phaseName(m.phase)+(m.status&&m.status!==m.title?' · '+m.status:'');btn.append(small);btn.onclick=async()=>{const result=await send({type:'CHANGE_MATCH',match:{id:m.id}});if(result?.success){state={...state,...result};togglePanel('picker',false);render();}};$('matchList').append(btn);}
+      row('group:'+label,'div',heading=>{heading.className='label';heading.textContent=label;});
+      for(const m of entries){
+        count++;
+        const btn=row('match:'+m.id,'button',node=>{
+          node.append(document.createTextNode(''),document.createElement('small'));
+          node.onclick=async()=>{const result=await send({type:'CHANGE_MATCH',match:{id:m.id}});if(result?.success){state={...state,...result};togglePanel('picker',false);render();}};
+        });
+        btn.setAttribute('aria-current',String(m.id===state.activeMatch?.id));
+        if(btn.firstChild.nodeValue!==m.title)btn.firstChild.nodeValue=m.title;
+        const detail=phaseName(m.phase)+(m.status&&m.status!==m.title?' · '+m.status:'');
+        if(btn.lastChild.textContent!==detail)btn.lastChild.textContent=detail;
+      }
     }
-    if(!count){const empty=document.createElement('div');empty.className='notice';empty.textContent=q?'No matching teams':state.error?'Match source unavailable':'No matches found';$('matchList').append(empty);}
+    if(!count){const empty=row('empty','div',node=>{node.className='notice';});empty.textContent=q?'No matching teams':state.error?'Match source unavailable':'No matches found';}
+    const focused=shadow.activeElement,scrollTop=list.scrollTop,keep=new Set(next);
+    for(const child of Array.from(list.children))if(!keep.has(child))child.remove();
+    next.forEach((node,i)=>{if(list.children[i]!==node)list.insertBefore(node,list.children[i]||null);});
+    if(keep.has(focused)&&shadow.activeElement!==focused)focused.focus({preventScroll:true});
+    list.scrollTop=scrollTop;
   }
   $('compact').onclick=()=>setExpanded(true);$('collapse').onclick=()=>{setExpanded(false);togglePanel('',false);$('compact').focus();};
   $('switch').onclick=async()=>{const open=$('picker').hidden;togglePanel('picker',open);if(open){const result=await send({type:'GET_ALL_LIVE_MATCHES'});if(result)state.matches=result.matches;renderMatches();$('search').focus();}};
@@ -177,4 +200,3 @@
   send({type:'GET_STATE'}).then(result=>{if(result){state={...state,...result};connected=true;}else state.error='Extension unavailable';render();});
   setInterval(render,10000);
 })();
-
