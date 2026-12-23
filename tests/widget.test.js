@@ -28,6 +28,11 @@ test('widget renders, expands, filters, follows, hides, restores, and remounts w
  assert.equal($('innings').children.length,2);
  $('switch').click();await flush();assert.match($('matchList').textContent,/Upcoming/);
  $('search').value='England';$('search').dispatchEvent(new w.Event('input'));assert.equal($('matchList').querySelectorAll('button').length,1);
+ const matchButton=$('matchList').querySelector('button');matchButton.focus();
+ receive({type:'SCORE_UPDATE',matches:[fixtures[0],{...fixtures[1],status:'Match starts at 15:00'}],currentScoreData:{...state.currentScoreData,fetchedAt:Date.now()}});
+ assert.equal($('matchList').querySelector('button'),matchButton,'refresh must preserve the interactive row');
+ assert.equal(s.activeElement,matchButton,'refresh must preserve keyboard focus');
+ assert.match(matchButton.textContent,/15:00/,'updated status must still render');
  $('matchList').querySelector('button').click();await flush();assert.match($('title').textContent,/England/);assert.equal($('follow').textContent,'Following · Return to Auto');
  $('menu').click();$('hideAll').click();await flush();assert.equal(host.style.display,'none');
  change({uiPrefs:{newValue:{hidden:false,autoHide:false,theme:'light'}}},'local');assert.equal(host.style.display,'block');assert.ok(s.querySelector('.shell').classList.contains('light'));
@@ -36,4 +41,3 @@ test('widget renders, expands, filters, follows, hides, restores, and remounts w
  assert.equal($('phaseText').textContent,'Stale');
  dom.window.close();
 });
-
