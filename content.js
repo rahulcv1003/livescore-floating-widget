@@ -2,7 +2,7 @@
   if (document.getElementById('livescore-ext-host')) return;
   const host=document.createElement('div');
   host.id='livescore-ext-host';
-  host.style.cssText='position:fixed!important;right:var(--ls-edge,20px);bottom:var(--ls-edge,20px);z-index:2147483647!important;pointer-events:auto!important;max-width:calc(100vw - 16px);';
+  host.style.cssText='position:fixed!important;right:var(--ls-edge,20px);bottom:var(--ls-edge,20px);z-index:2147483647!important;pointer-events:auto!important;max-width:calc(var(--ls-client-w,100vw) - 16px);';
   const shadow=host.attachShadow({mode:'open'});
   const icons={
     grip:'<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></svg>',
@@ -17,9 +17,9 @@
     :host{all:initial;--ls-edge:20px;color-scheme:dark;font-family:Inter,"Segoe UI",system-ui,sans-serif}
     @media(max-width:390px),(max-height:480px){:host{--ls-edge:8px}}
     *{box-sizing:border-box} [hidden]{display:none!important}
-    .shell{--bg:#151a1e;--surface:#1b2227;--fg:#f1f4f5;--muted:#9ba7ad;--line:#343d42;--accent:#90d4b1;--red:#f0aa91;--shadow:0 9px 28px #0004;position:relative;width:min(312px,calc(100vw - var(--ls-edge) - var(--ls-edge)));max-height:calc(100vh - var(--ls-edge) - var(--ls-edge));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);font-size:13px;line-height:1.35;overflow:auto;isolation:isolate}
+    .shell{--bg:#151a1e;--surface:#1b2227;--fg:#f1f4f5;--muted:#9ba7ad;--line:#343d42;--accent:#90d4b1;--red:#f0aa91;--shadow:0 9px 28px #0004;position:relative;width:min(312px,calc(var(--ls-client-w,100vw) - var(--ls-edge) - var(--ls-edge)));max-height:calc(var(--ls-client-h,100vh) - var(--ls-edge) - var(--ls-edge));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);font-size:13px;line-height:1.35;overflow:auto;isolation:isolate}
     .shell.light{--bg:#fbfbf9;--surface:#efefeb;--fg:#1e272a;--muted:#606d70;--line:#d8dfdc;--accent:#176847;--red:#a3422c;--shadow:0 9px 28px #14292026}
-    .shell.expanded{width:min(350px,calc(100vw - var(--ls-edge) - var(--ls-edge)))}
+    .shell.expanded{width:min(350px,calc(var(--ls-client-w,100vw) - var(--ls-edge) - var(--ls-edge)))}
     button,a,input{font:inherit} button{border:0;background:none;color:inherit;cursor:pointer}
     button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
     button:hover{background:var(--surface)} button:disabled{opacity:.5;cursor:default}
@@ -100,15 +100,18 @@
   const sampleMode=chrome.runtime.getManifest?.()?.name==='LiveScore - Offline Preview';
   const setPrefs=async patch=>{prefs={...prefs,...patch};await chrome.storage.local.set({uiPrefs:prefs});render();};
   const send=async req=>{try{return await chrome.runtime.sendMessage(req);}catch{return null;}};
-  function mount(){if(!host.isConnected)document.documentElement.appendChild(host);}
+  function viewportSize(){return {width:document.documentElement.clientWidth||innerWidth,height:document.documentElement.clientHeight||innerHeight};}
+  function syncViewport(){const {width,height}=viewportSize();host.style.setProperty('--ls-client-w',width+'px');host.style.setProperty('--ls-client-h',height+'px');}
+  function mount(){if(!host.isConnected)document.documentElement.appendChild(host);syncViewport();}
   function setPosition(left,top,save=false){
-    const x=Math.max(8,Math.min(Number(left)||8,Math.max(8,innerWidth-host.offsetWidth-8)));
-    const y=Math.max(8,Math.min(Number(top)||8,Math.max(8,innerHeight-host.offsetHeight-8)));
+    const {width,height}=viewportSize();
+    const x=Math.max(8,Math.min(Number(left)||8,Math.max(8,width-host.offsetWidth-8)));
+    const y=Math.max(8,Math.min(Number(top)||8,Math.max(8,height-host.offsetHeight-8)));
     host.style.right='auto';host.style.bottom='auto';host.style.left=x+'px';host.style.top=y+'px';
     position={left:x,top:y};if(save)void chrome.storage.local.set({widgetPos:position});
   }
   function resetPosition(){position=null;host.style.left='auto';host.style.top='auto';host.style.right='var(--ls-edge,20px)';host.style.bottom='var(--ls-edge,20px)';void chrome.storage.local.remove('widgetPos');}
-  function clamp(){if(position&&host.offsetWidth) setPosition(position.left,position.top);}
+  function clamp(){syncViewport();if(position&&host.offsetWidth) setPosition(position.left,position.top);}
   function setExpanded(value){expanded=value;shell.classList.toggle('expanded',value);$('detail').hidden=!value;$('compact').hidden=value;$('compact').setAttribute('aria-expanded',String(value));requestAnimationFrame(clamp);}
   function togglePanel(id,open){
     const pickerOpen=id==='picker'&&open,controlsOpen=id==='controls'&&open;

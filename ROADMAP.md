@@ -5,7 +5,7 @@
 | M1 — Data reliability | Implemented; offline tests passed | Match ID dedupe, phases, pinned state, 20-tab single polling, old-score rejection |
 | M2 — User experience | Implemented; DOM interaction tests passed | Compact/expanded UI, preferences, focus, search, site controls, keyboard and theme |
 | M3 — Repository and packaging | Implemented | Offline suite and allowlisted build, CI configuration |
-| M4 - Browser and provider validation | Offline preview and short live trial passed; source-layout issues found and fixed in regression fixtures | Re-test patched player names/list in Chrome, keyboard and responsiveness, extended tournament pilot |
+| M4 - Browser and provider validation | Live player names, match switching, keyboard, appearance and drag/reset checked; rapid-switch and narrow-screen issues covered by regression fixes | Re-test v1.1.3 in Chrome, extended tournament pilot |
 | M5 — Optional improvements and public showcase | Deferred until M4 | Alerts/recent overs only when event data permits, portfolio standalone page after user testing |
 
 ## Release gates

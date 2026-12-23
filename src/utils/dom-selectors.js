@@ -10,7 +10,7 @@ export const SELECTORS = {
     BOWLER: '.cb-min-bowl-rw .cb-font-12'
 };
 
-import { canonicalMatch, phaseOf, isFinished, parseInnings } from './match-state.js';
+import { canonicalMatch, phaseOf, isFinished, parseInnings, isNamedMatch } from './match-state.js';
 
 export function parseLiveMatches(htmlString) {
     const doc = new DOMParser().parseFromString(htmlString, 'text/html');
@@ -19,7 +19,7 @@ export function parseLiveMatches(htmlString) {
         const identity=canonicalMatch(link.getAttribute('href'));
         if(!identity) continue;
         const title=(link.getAttribute('title')||link.textContent||'').trim();
-        if(!title || /^(?:live(?: cricket)? scores?|scorecard|full commentary|news)\s*\|?$/i.test(title)) continue;
+        if(!isNamedMatch({title})) continue;
         const cardStatus=link.querySelector('.text-cbTxtLive,.text-cbLive,.text-cbPreview,.text-cbComplete,.text-cbTextLink');
         const parts=title.split(' - ');
         const status=cardStatus?.textContent.trim() || (parts.length>1?parts.at(-1).trim():'');

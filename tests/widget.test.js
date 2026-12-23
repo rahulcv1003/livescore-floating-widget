@@ -62,6 +62,19 @@ test('keyboard focus follows visible widget controls; Escape closes one level at
  $('compact').click();$('switch').click();await flush();$('matchList').querySelector('button').click();await flush();assert.equal(s.activeElement,$('title'));
 });
 
+test('widget dimensions account for scrollbar-reduced viewport space on resize',async t=>{
+ const {w,host,s,$,flush}=await mount(t);
+ Object.defineProperty(w,'innerWidth',{value:320,configurable:true});
+ Object.defineProperty(w,'innerHeight',{value:440,configurable:true});
+ Object.defineProperty(w.document.documentElement,'clientWidth',{value:305,configurable:true});
+ Object.defineProperty(w.document.documentElement,'clientHeight',{value:425,configurable:true});
+ w.dispatchEvent(new w.Event('resize'));await flush();
+ assert.equal(host.style.getPropertyValue('--ls-client-w'),'305px');
+ assert.equal(host.style.getPropertyValue('--ls-client-h'),'425px');
+ assert.match(s.querySelector('style').textContent,/width:min\(350px,calc\(var\(--ls-client-w,100vw\)/);
+ $('compact').click();await flush();assert.equal(host.style.getPropertyValue('--ls-client-w'),'305px');
+});
+
 test('picker and selection failures are recoverable and pending list requests do not steal focus',async t=>{
  const {s,$,flush,failures,controls}=await mount(t);
  failures.add('GET_ALL_LIVE_MATCHES');$('switch').click();await flush();assert.match($('pickerFeedback').textContent,/Unable to load/);assert.equal($('picker').hidden,false);

@@ -1,14 +1,19 @@
 import {chooseMatch} from './src/utils/ranking.js';
-import {canonicalMatch,normalizeScore,intervals,isFinished} from './src/utils/match-state.js';
+import {canonicalMatch,normalizeScore,intervals,isFinished,isNamedMatch} from './src/utils/match-state.js';
 
 const KEY='trackerState', ALARM='tracker-tick', DISCOVERY_INTERVAL=120000, SCORE_MIN_INTERVAL=10000;
-let state={activeMatch:null,score:null,matches:[],pinned:false,paused:false,preferences:{teams:[],competitions:[]},error:null,failures:0,discoveredAt:0,listError:null,listFailures:0,nextDiscoveryAt:0,terminalMatches:[],scoreRequests:[]};
+let state={activeMatch:null,score:null,scoreCache:[],matches:[],pinned:false,paused:false,preferences:{teams:[],competitions:[]},error:null,failures:0,discoveredAt:0,listError:null,listFailures:0,nextDiscoveryAt:0,terminalMatches:[],scoreRequests:[]};
 let generation=0, working=null, offscreen=null, pending=false;
 const ready=chrome.storage.local.get([KEY,'activeMatch','currentScoreData','manualOverride']).then(data=>{
   if(data[KEY]) state={...state,...data[KEY]};
   else if(data.activeMatch && canonicalMatch(data.activeMatch.url)) {
     state.activeMatch=data.activeMatch;state.pinned=!!data.manualOverride;
   }
+  // Older versions persisted generic provider-navigation entries. Do not show
+  // them during the interval before the next permitted discovery request.
+  state.matches=state.matches.filter(isNamedMatch);
+  if(state.activeMatch&&!isNamedMatch(state.activeMatch))select(chooseMatch(state.matches,null,state.preferences),false);
+  if(state.score?.matchId===state.activeMatch?.id&&state.score)rememberScore(state.score);
   if(state.activeMatch && state.score?.matchId===state.activeMatch.id && isFinished(state.score))rememberTerminal(state.activeMatch,state.score);
 });
 function snapshot(){return {activeMatch:state.activeMatch,currentScoreData:state.score,matches:state.matches,pinned:state.pinned,paused:state.paused,preferences:state.preferences,error:state.error||(!state.activeMatch?state.listError:null),listError:state.listError};}
@@ -32,8 +37,18 @@ async function request(type,extra={}){
   return response;
 }
 function select(match,pinned){
-  if(state.activeMatch?.id!==match?.id){generation++;state.score=null;state.error=null;state.failures=0;}
+  if(state.activeMatch?.id!==match?.id){
+    generation++;
+    const cached=state.scoreCache.find(s=>s.matchId===match?.id);
+    // Show the last verified score only for this exact match and phase. Its
+    // original timestamp is retained, so the UI can show age and staleness.
+    state.score=cached&&cached.phase===match.phase&&(isFinished(cached)||Date.now()-cached.fetchedAt<=180000)?cached:null;
+    state.error=null;state.failures=0;
+  }
   state.activeMatch=match;state.pinned=pinned;
+}
+function rememberScore(score){
+  state.scoreCache=[...state.scoreCache.filter(s=>s.matchId!==score.matchId),score].slice(-20);
 }
 function applyTerminalMatches(matches){
   return matches.map(match=>{const finished=state.terminalMatches.find(m=>m.id===match.id);return finished?{...match,phase:finished.phase,status:finished.status}:match;});
@@ -63,7 +78,7 @@ async function tick(queue=false){
           const {matches}=await request('FETCH_MATCHES');
           if(token!==generation)return;
           if(!Array.isArray(matches))throw Error('Match list could not be verified');
-          state.matches=applyTerminalMatches(matches);state.discoveredAt=Date.now();state.listError=null;state.listFailures=0;state.nextDiscoveryAt=0;
+          state.matches=applyTerminalMatches(matches.filter(isNamedMatch));state.discoveredAt=Date.now();state.listError=null;state.listFailures=0;state.nextDiscoveryAt=0;
           if(!state.pinned) select(chooseMatch(state.matches,state.activeMatch,state.preferences),false);
         }catch(e){
           if(token!==generation)return;
@@ -82,6 +97,7 @@ async function tick(queue=false){
         const score=normalizeScore(data,match);
         if(!score) throw Error('Score could not be verified');
         state.score=score;
+        rememberScore(score);
         state.activeMatch={...match,phase:score.phase,status:score.status};
         state.matches=state.matches.map(m=>m.id===match.id?{...m,phase:score.phase,status:score.status}:m);
         if(isFinished(score))rememberTerminal(match,score);

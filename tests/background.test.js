@@ -94,6 +94,30 @@ test('manual refresh and discovery stay within configured request limits',async(
  }finally{Date.now=originalNow;}
 });
 
+test('returning rapidly to a live match restores its own last verified score without an extra request',async()=>{
+ const originalNow=Date.now;let now=originalNow();Date.now=()=>now;
+ try{
+  const t=await tracker({pinned:false},{detail:m=>m.url.includes('/3/')?score('upcoming','Starts tomorrow',''):score('live','First batting','ONE 10/0')});
+  await t.send({type:'GET_STATE'});await settle(()=>t.schedules===1);
+  const fetchedAt=t.stored.score.fetchedAt;
+  await t.send({type:'CHANGE_MATCH',match:all[2]});await settle(()=>t.schedules===2);
+  now+=2000;const restored=await t.send({type:'SET_AUTO'});await settle(()=>t.schedules===3);
+  assert.equal(restored.currentScoreData.matchId,'1');assert.equal(restored.currentScoreData.scoreString,'ONE 10/0');assert.equal(restored.currentScoreData.fetchedAt,fetchedAt);
+  assert.equal(t.requests.filter(m=>m.url?.includes('/1/')).length,1);
+  assert.equal(t.alarms.get('tracker-tick').delayInMinutes,.5);
+  now+=30000;t.fire();await settle(()=>t.schedules===4);
+  assert.equal(t.requests.filter(m=>m.url?.includes('/1/')).length,2);
+  await flush();
+ }finally{Date.now=originalNow;}
+});
+
+test('old cached generic navigation entries are removed on startup without forced discovery',async()=>{
+ const fake={id:'9',url:'https://www.cricbuzz.com/live-cricket-scores/9/unknown',title:'Live Score',phase:'live'};
+ const t=await tracker({matches:[fake,...all],activeMatch:fake,pinned:false},{detail:()=>score()});
+ const restored=await t.send({type:'GET_STATE'});assert.equal(restored.activeMatch.id,'1');assert.ok(restored.matches.every(m=>m.id!=='9'));
+ await settle(()=>t.schedules===1);assert.equal(t.requests.filter(m=>m.type==='FETCH_MATCHES').length,0);await flush();
+});
+
 test('pause stops provider requests; upcoming and completed selections remain pinned until Return to Auto',async()=>{
  const t=await tracker({paused:true,pinned:false},{detail:m=>m.url.includes('/3/')?score('upcoming','Starts tomorrow',''):m.url.includes('/4/')?score('final','Fourth won','FOU 125/1'):score()});
  await t.send({type:'CHANGE_MATCH',match:all[2]});await settle(()=>t.schedules===1);

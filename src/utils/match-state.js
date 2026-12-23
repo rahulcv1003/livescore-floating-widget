@@ -21,11 +21,12 @@ export function canonicalMatch(url) {
 }
 export const isActive = m => ['live','break'].includes(m?.phase);
 export const isFinished = m => ['final','abandoned'].includes(m?.phase);
+export const isNamedMatch = m => typeof m?.title==='string' && !!m.title.trim() && !/^(?:live(?: cricket)? scores?|scorecard|full commentary|news)\s*\|?$/i.test(m.title.trim());
 export function intervals(state) {
   if (state.error) return Math.min(15, Math.max(1, 2 ** Math.min(state.failures||1, 4)));
   if (state.paused) return 5;
   if (!state.activeMatch) return 2;
-  return state.score?.phase==='live' ? .5 : 2;
+  return !state.score || state.score.phase==='live' ? .5 : 2;
 }
 export function normalizeScore(raw, match, now=Date.now()) {
   if (!raw || (!raw.status && !raw.scoreString) || !Object.values(PHASES).includes(raw.phase) || raw.phase==='unknown' || (raw.matchId!=null && String(raw.matchId)!==String(match.id))) return null;

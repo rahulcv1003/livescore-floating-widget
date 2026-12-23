@@ -53,6 +53,7 @@ test('invalid response and URL are rejected; adaptive polling',()=>{
  assert.equal(canonicalMatch('/live-cricket-scores/15/team-vs-team?x=1').id,'15');
  assert.equal(phaseOf('Rain delay'),'break');
  assert.equal(intervals({score:{phase:'live'},activeMatch:{id:'1'}}),.5);
+ assert.equal(intervals({activeMatch:{id:'1',phase:'live'},score:null}),.5);
  assert.equal(intervals({activeMatch:null}),2);
  assert.equal(intervals({paused:true}),5);
  assert.equal(intervals({error:'failed',failures:3}),8);
